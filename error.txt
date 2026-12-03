@@ -1,0 +1,46 @@
+# PaySplit — Debugging Journal
+
+This journal records development errors, unexpected behavior, investigations, fixes, and lessons learned.
+
+The purpose is not merely to fix errors, but to understand their causes and prevent similar issues in the future.
+
+---
+
+## Error Entry Template
+
+### Error ID
+ERR-001
+
+### Date and Time
+
+### Component / Feature
+
+### What Failed?
+Describe the error or unexpected behavior.
+
+### Error Message
+Paste the exact error message or relevant log output.
+
+### Investigation
+Document the steps taken to identify the cause.
+
+### Root Cause
+Explain why the error occurred.
+
+### Solution
+Describe the fix and why it works.
+
+### Verification
+Explain how the fix was tested.
+
+### Lessons Learned
+What did we learn, and how can we prevent this issue in the future?
+
+### Related Git Commit
+Commit hash or reference, if applicable.
+
+---
+
+## Error History
+
+No development errors recorded yet.
