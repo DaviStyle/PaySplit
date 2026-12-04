@@ -161,3 +161,54 @@ The build log confirmed compilation with `javac [debug parameters release 24]`.
 The Java version configured in a project must be compatible with the compiler Maven actually uses. Having a newer JDK installed does not guarantee that Maven is using it.
 
 A successful build confirms compilation, but it does not yet prove that the application runs correctly or that all project requirements are met.
+
+
+## ERR-004 — MySQL Server Connection Refused
+
+**Category:** Environment / Database Configuration  
+**Status:** Resolved  
+**Date:** December 4, 2026
+
+### Symptoms
+The MySQL client was installed and executable, but attempts to connect to the local server failed.
+
+Error:
+
+`ERROR 2003 (HY000): Can't connect to MySQL server on 'localhost:3306' (10061)`
+
+The expected MySQL Windows service was missing, and the default data directory was not found at the initially checked location.
+
+### Investigation
+Confirmed that MySQL Server 8.0 was installed on the machine. The server executable existed, but the server had not been fully configured as a Windows service.
+
+### Root Cause
+The existing MySQL Server installation was not fully configured and running as a local Windows service.
+
+### Resolution
+Used MySQL Installer - Community to reconfigure the existing MySQL Server 8.0 installation:
+
+- Kept port 3306.
+- Configured the root account password.
+- Enabled Windows service configuration.
+- Set the service name to `MySQL80`.
+- Enabled startup at system boot.
+- Executed the configuration successfully.
+
+### Verification
+Successfully connected through the MySQL CLI.
+
+Confirmed server version:
+
+`8.0.46`
+
+Confirmed access to the server using:
+
+```sql
+SELECT VERSION();
+SHOW DATABASES;
+```
+
+### Lesson Learned
+Installing the MySQL client and server binaries does not guarantee that the database server is configured or running.
+
+Always verify the server service, configuration, and connection before configuring Spring Boot database access.
