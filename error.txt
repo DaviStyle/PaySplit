@@ -212,3 +212,33 @@ SHOW DATABASES;
 Installing the MySQL client and server binaries does not guarantee that the database server is configured or running.
 
 Always verify the server service, configuration, and connection before configuring Spring Boot database access.
+
+ERR-005: Postman 401 Unauthorized
+
+Issue: Requests to the wallet API returned 401 Unauthorized.
+
+Cause: Authentication configuration or credentials were not being accepted consistently during testing.
+
+Resolution: Corrected the Basic Auth setup and verified successful requests.
+
+Status: Resolved.
+
+ERR-006: Wallet API 400 Bad Request
+
+Issue: Wallet creation with a JSON request body returned 400 Bad Request.
+
+Cause: The application was not running the latest saved configuration/code during testing.
+
+Resolution: Saved the changes and restarted Spring Boot. Wallet creation then succeeded.
+
+Status: Resolved.
+
+ERR-007: Wallet API 404 Not Found
+
+Issue: A GET request returned 404 Not Found.
+
+Cause: The request used an incorrect endpoint path.
+
+Resolution: Corrected the request to /api/v1/wallets.
+
+Status: Resolved.
