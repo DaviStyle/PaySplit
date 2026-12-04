@@ -131,3 +131,48 @@ After updating the configuration and restarting the application, wallet creation
 - Introduce beneficiary management.
 - Implement split rules and deterministic allocation logic.
 - Build the double-entry ledger and transaction workflow.
+
+## Beneficiary Management API
+
+**Status:** Implemented and tested  
+**Date:** December 4, 2026
+
+### Overview
+
+Implemented beneficiary management functionality to allow users to register bank accounts as potential payout destinations.
+
+### Implemented Components
+
+- `Beneficiary` — JPA entity storing beneficiary details.
+- `BeneficiaryRepository` — Database persistence through Spring Data JPA.
+- `BeneficiaryService` — Handles beneficiary creation and retrieval.
+- `CreateBeneficiaryRequest` — Validates incoming beneficiary data.
+- `BeneficiaryResponse` — Provides beneficiary details while masking account numbers.
+- `BeneficiaryController` — Exposes REST API endpoints.
+
+### API Endpoints
+
+- `POST /api/v1/beneficiaries` — Creates a beneficiary.
+- `GET /api/v1/beneficiaries` — Retrieves registered beneficiaries.
+
+### Validation and Security
+
+- Beneficiary name is required and limited to 100 characters.
+- Bank name, bank code, account number, and currency are required.
+- Account number must contain exactly 10 digits.
+- Currency must be a 3-letter uppercase code.
+- Account numbers are masked in API responses.
+
+### Testing Results
+
+- POST request successfully created a beneficiary with HTTP 201 Created.
+- GET request successfully retrieved beneficiary records with HTTP 200 OK.
+- Database persistence confirmed.
+- Account number masking verified in the response.
+
+### Current Limitations
+
+- Beneficiaries are not yet associated with individual authenticated users.
+- Bank account details are not yet encrypted at rest.
+- Bank account verification is not yet integrated with a payment provider.
+- Full production-grade authorization and ownership checks remain pending.
