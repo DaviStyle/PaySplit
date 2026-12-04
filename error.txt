@@ -43,4 +43,121 @@ Commit hash or reference, if applicable.
 
 ## Error History
 
-No development errors recorded yet.
+## ERR-001 — Conflicting Java Environment Configuration
+
+### Date
+December 3, 2026
+
+### Component
+Windows Development Environment / Java Configuration
+
+### Status
+Investigating — Not Yet Resolved
+
+### What Failed?
+The default `java` and `javac` commands continue to use JDK 17, even though JDK 25 is installed and its executable works correctly.
+
+The `JAVA_HOME` variable continues to resolve to JDK 24 instead of JDK 25.
+
+### Expected Behavior
+- JAVA_HOME should point to JDK 25.
+- `java --version` should report Java 25.
+- `javac -version` should report Java 25.
+
+### Actual Behavior
+- JAVA_HOME resolves to `C:\Program Files\Java\jdk-24`
+- `java --version` reports OpenJDK 17.0.17.
+- `javac -version` reports 17.0.17.
+
+### Investigation
+1. Used `where java` and `where javac` to identify executable locations.
+2. Discovered multiple installed JDKs: 17, 24, and 25.
+3. Confirmed JDK 25 works when invoked using its full executable path.
+4. Temporarily updated JAVA_HOME and PATH using CMD `set` commands.
+5. Confirmed Java 25 works in the temporary CMD session.
+6. Inspected Windows User and System environment variables.
+7. Found Java 25 entries in PATH, but new CMD sessions still resolve Java 17 and JAVA_HOME still resolves JDK 24.
+8. Discovered an accidental empty file named `java` in the PaySplit project directory, which appeared first in `where java`. Removed the accidental file.
+
+### Current Hypothesis
+There may be an environment variable precedence, PATH ordering, or Windows environment refresh issue that has not yet been identified.
+
+### Current Workaround
+Temporarily set JAVA_HOME to JDK 25 and prepend its bin directory to PATH in the current CMD session.
+
+### Root Cause
+Not yet confirmed.
+
+### Permanent Solution
+Pending further investigation.
+
+### Verification
+Java 25 successfully runs when explicitly selected and when temporarily configured in CMD.
+
+### Lessons Learned
+- Multiple JDK installations can coexist on Windows.
+- JAVA_HOME and PATH serve different purposes.
+- Windows resolves commands according to search order.
+- `where` helps investigate command resolution.
+- CMD `set` changes environment variables only for the current session.
+- A working JDK installation does not guarantee it is the default JDK.
+
+
+## ERR-002 — Malformed Maven POM (XML Tag Mismatch)
+
+**Date:** December 4, 2026  
+**Status:** Resolved
+
+### What happened
+Running `mvnw.cmd clean compile` failed before compilation began.
+
+### Error observed
+`Non-parseable POM: end tag name </grou> must match start tag name <groupId>`
+
+### Investigation
+Maven could not parse the project's `pom.xml`. The error pointed to a malformed XML closing tag around line 6.
+
+### Root cause
+An XML closing tag did not exactly match its opening tag.
+
+### Resolution
+Corrected the malformed tag so that the opening and closing XML tags matched.
+
+### Verification
+Reran `mvnw.cmd clean compile`. Maven proceeded past project configuration and dependency resolution.
+
+### Lesson learned
+XML is strict about tag matching. A small syntax error in a build configuration file can prevent the entire project from being built.
+
+
+## ERR-003 — Java 25 Release Not Supported by Active Compiler
+
+**Date:** December 4, 2026  
+**Status:** Resolved through Java 24 compatibility
+
+### What happened
+The Maven build failed during Java compilation.
+
+### Error observed
+`Fatal error compiling: error: release version 25 not supported`
+
+### Investigation
+The project's `pom.xml` requested Java 25, but the active Java compiler was Java 17. The system also had JDK 24 configured through `JAVA_HOME`.
+
+### Root cause
+Maven was using a compiler that did not support the requested Java 25 release target.
+
+### Resolution
+Changed the Maven compiler's Java version setting in `pom.xml` from 25 to 24.
+
+### Verification
+Reran `mvnw.cmd clean compile`.
+
+Result: `BUILD SUCCESS`
+
+The build log confirmed compilation with `javac [debug parameters release 24]`.
+
+### Lesson learned
+The Java version configured in a project must be compatible with the compiler Maven actually uses. Having a newer JDK installed does not guarantee that Maven is using it.
+
+A successful build confirms compilation, but it does not yet prove that the application runs correctly or that all project requirements are met.
