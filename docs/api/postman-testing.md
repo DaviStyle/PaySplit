@@ -407,3 +407,46 @@ Expected:
 - Payout service checks KYC status before creating a payout.
 - Current implementation uses a simulated verification process and a temporary user ID assumption.
 - Real identity provider integration and authenticated user ownership remain future improvements.
+
+## Scheduled Salary API
+
+### Schedule a Salary
+
+**POST** `/api/v1/scheduled-salaries`
+
+Request body:
+
+```json
+{
+  "salaryAmount": 50000000,
+  "executionTime": "2026-12-05T16:30:00"
+}
+```
+
+Expected behavior:
+
+- Accepts valid future execution times.
+- Rejects past execution times.
+- Persists the scheduled salary with a unique idempotency key.
+
+### Retrieve All Schedules
+
+**GET** `/api/v1/scheduled-salaries`
+
+Expected behavior:
+
+- Returns scheduled salary records, including pending, completed, and failed jobs.
+
+### Retrieve Pending Schedules
+
+**GET** `/api/v1/scheduled-salaries/pending`
+
+Expected behavior:
+
+- Returns only salary schedules with status `SCHEDULED`.
+
+### Automatic Execution
+
+The scheduler checks for due salary jobs every 60 seconds.
+
+Due jobs are processed through the existing salary processing service and their statuses are updated accordingly.

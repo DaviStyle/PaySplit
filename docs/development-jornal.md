@@ -405,3 +405,67 @@ Completed and manually tested.
 ### Status
 
 Implemented and manually tested.
+
+## Milestone: Scheduled Salary Execution & Management
+
+### Overview
+
+Implemented scheduled salary processing, allowing salary processing jobs to be created for future execution and automatically executed when their scheduled time arrives.
+
+### Features Implemented
+
+- Create scheduled salary jobs with a salary amount and execution time.
+- Validate that scheduled execution times are in the future.
+- Generate unique idempotency keys for scheduled salary jobs.
+- Automatically check for due jobs using Spring's scheduling mechanism.
+- Execute due salary jobs through the existing SalaryProcessingService.
+- Mark jobs as COMPLETED or FAILED after execution.
+- Retrieve complete scheduled salary history.
+- Retrieve pending scheduled salary jobs separately.
+
+### Technical Implementation
+
+- ScheduledSalary entity
+- ScheduledSalaryRepository
+- ScheduledSalaryService
+- ScheduledSalaryController
+- ScheduledSalaryRunner
+- Spring `@EnableScheduling`
+- Spring `@Scheduled(fixedRate = 60000)`
+
+### API Endpoints
+
+| Method | Endpoint                             | Description                   |
+| ------ | ------------------------------------ | ----------------------------- |
+| POST   | `/api/v1/scheduled-salaries`         | Schedule a future salary      |
+| GET    | `/api/v1/scheduled-salaries`         | Retrieve all salary schedules |
+| GET    | `/api/v1/scheduled-salaries/pending` | Retrieve pending schedules    |
+
+### Execution Workflow
+
+1. Client submits a salary amount and future execution time.
+2. Backend validates the request.
+3. A scheduled salary record is persisted with a unique idempotency key.
+4. The scheduler checks for due jobs every 60 seconds.
+5. Due jobs are processed through the existing salary processing service.
+6. Job status is updated to COMPLETED or FAILED.
+7. Schedule history remains available for retrieval.
+
+### Testing
+
+- Verified scheduled salary creation.
+- Verified future execution time validation.
+- Verified automatic scheduled execution.
+- Verified completed schedule history retrieval.
+- Verified pending schedule retrieval.
+- Verified application startup and endpoint functionality.
+
+### Limitations
+
+- Salary execution is simulated internally and is not triggered by a real financial provider.
+- Scheduler execution currently uses a single application instance.
+- Production deployment requires stronger concurrency control, retry handling, and monitoring.
+
+### Milestone Status
+
+COMPLETED — Implemented, compiled, and tested.
