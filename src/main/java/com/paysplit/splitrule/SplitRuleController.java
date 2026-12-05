@@ -27,4 +27,10 @@ public class SplitRuleController {
     public List<SplitRuleResponse> getAllSplitRules() {
         return splitRuleService.getAllSplitRules();
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSplitRule(@PathVariable Long id) {
+        splitRuleService.deleteSplitRule(id);
+    }
 }

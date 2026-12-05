@@ -76,4 +76,15 @@ public class SplitRuleService {
                 .map(SplitRuleResponse::from)
                 .toList();
     }
+
+    public void deleteSplitRule(Long id) {
+
+        if (!splitRuleRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Split rule not found");
+        }
+
+        splitRuleRepository.deleteById(id);
+    }
 }

@@ -311,3 +311,34 @@ Tested successfully using Postman.
 ### Next Feature
 
 Salary processing workflow connecting split rules, allocation calculations, wallet credits, and transaction records.
+
+## Salary Processing and Idempotency
+
+### Features Implemented
+
+- Salary allocation through the split rule engine.
+- Automatic wallet credits for wallet-based allocation destinations.
+- Salary processing API endpoint.
+- Persistent idempotency records stored in MySQL.
+- Duplicate requests using the same idempotency key do not execute wallet credits again.
+- Reusing an idempotency key with a different salary amount returns a conflict response.
+
+### API Endpoint
+
+`POST /api/v1/salary/process?salaryAmount=50000000`
+
+Required header:
+`Idempotency-Key: salary-dec-001`
+
+### Testing
+
+- Salary processing returns allocation details.
+- Repeating a request with the same idempotency key does not credit the wallet twice.
+- Wallet balance was checked through the wallets API.
+
+### Limitations
+
+- Salary deposits are currently simulated through an API request.
+- Actual bank/provider integration is not yet implemented.
+- Beneficiary payouts are not yet executed by salary processing.
+- Idempotency currently protects sequential retries; concurrent duplicate requests still require stronger handling.
