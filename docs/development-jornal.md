@@ -469,3 +469,65 @@ Implemented scheduled salary processing, allowing salary processing jobs to be c
 ### Milestone Status
 
 COMPLETED — Implemented, compiled, and tested.
+
+
+## Reconciliation Engine
+
+**Date:** December 5, 2026  
+**Feature:** Transaction reconciliation  
+**Status:** Implemented and tested manually through Postman
+
+### Overview
+
+Implemented a reconciliation engine to compare external transaction records against PaySplit's internal transaction records.
+
+The engine identifies matching transactions, amount discrepancies, currency discrepancies, missing internal transactions, and duplicate external references.
+
+### Features
+
+- Matches external transactions using transaction references.
+- Compares transaction amounts using integer minor units (kobo).
+- Validates transaction currency.
+- Detects external transactions without corresponding internal records.
+- Detects duplicate external references within a reconciliation batch.
+- Persists reconciliation results for audit and review.
+- Exposes endpoints to retrieve reconciliation history and filter by status.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/reconciliation` | Reconcile an external transaction batch |
+| GET | `/api/v1/reconciliation` | Retrieve reconciliation history |
+| GET | `/api/v1/reconciliation/status/{status}` | Retrieve records by reconciliation status |
+
+### Reconciliation Statuses
+
+- `MATCHED` — Internal and external transaction amounts and currencies agree.
+- `AMOUNT_MISMATCH` — Transaction amounts differ.
+- `CURRENCY_MISMATCH` — Transaction currencies differ.
+- `MISSING_INTERNAL` — External transaction has no matching internal record.
+- `DUPLICATE_EXTERNAL` — External reference occurs more than once in the submitted batch.
+
+### Technical Decisions
+
+- Used transaction references as the reconciliation identifier.
+- Used integer amounts in kobo to avoid floating-point financial calculations.
+- Removed the database unique index on `external_reference` because duplicate external records must be recorded as reconciliation results rather than rejected by the database.
+- Used a set to detect duplicate references within a submitted batch.
+- Used a transactional service method to persist reconciliation results.
+
+### Current Limitations
+
+- External transaction records are supplied through the API rather than fetched from a live payment provider.
+- Duplicate detection currently applies within an individual batch.
+- Repeated reconciliation requests create additional history records.
+- The engine does not yet identify internal transactions absent from the external statement.
+- Full provider settlement reconciliation and automated discrepancy resolution are not implemented.
+
+### Next Steps
+
+- Improve reconciliation batch tracking and idempotency.
+- Integrate provider transaction data.
+- Extend reconciliation to detect internal-only transactions.
+- Connect reconciliation results to the double-entry ledger.

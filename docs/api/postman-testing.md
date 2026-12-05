@@ -450,3 +450,177 @@ Expected behavior:
 The scheduler checks for due salary jobs every 60 seconds.
 
 Due jobs are processed through the existing salary processing service and their statuses are updated accordingly.
+
+
+## Reconciliation API Testing
+
+### Base URL
+
+`http://localhost:8080`
+
+### 1. Reconcile Transactions
+
+**Method:** POST
+
+**Endpoint:**
+
+`/api/v1/reconciliation`
+
+**Headers:**
+
+`Content-Type: application/json`
+
+**Body:**
+
+```json
+[
+  {
+    "reference": "a3af141c-6008-467c-aeb1-222274f4465e",
+    "amount": 50000000,
+    "currency": "NGN"
+  },
+  {
+    "reference": "SALARY-002",
+    "amount": 25000000,
+    "currency": "NGN"
+  },
+  {
+    "reference": "UNKNOWN-001",
+    "amount": 10000000,
+    "currency": "NGN"
+  },
+  {
+    "reference": "a3af141c-6008-467c-aeb1-222274f4465e",
+    "amount": 50000000,
+    "currency": "NGN"
+  }
+]
+```
+
+**Expected result:**
+
+- One matched transaction.
+- Two missing internal transactions.
+- One duplicate external transaction.
+- No amount mismatch.
+- No currency mismatch.
+
+Expected summary:
+
+```json
+{
+  "totalExternalTransactions": 4,
+  "matched": 1,
+  "amountMismatches": 0,
+  "currencyMismatches": 0,
+  "missingInternalTransactions": 2,
+  "duplicateExternalTransactions": 1
+}
+```
+
+The response also contains the detailed reconciliation records.
+
+### 2. Retrieve Reconciliation History
+
+**Method:** GET
+
+**Endpoint:**
+
+`/api/v1/reconciliation`
+
+**Expected result:**
+
+Returns previously persisted reconciliation records, including their status, external and internal references, amounts, currencies, and reconciliation timestamps.
+
+### 3. Filter by Reconciliation Status
+
+**Method:** GET
+
+**Endpoint:**
+
+`/api/v1/reconciliation/status/MATCHED`
+
+Other supported statuses:
+
+- `AMOUNT_MISMATCH`
+- `CURRENCY_MISMATCH`
+- `MISSING_INTERNAL`
+- `DUPLICATE_EXTERNAL`
+
+**Expected result:**
+
+Returns reconciliation records matching the requested status.
+
+### 4. Amount Mismatch Test
+
+Submit an existing internal transaction reference with a different external amount.
+
+Example:
+
+```json
+[
+  {
+    "reference": "a3af141c-6008-467c-aeb1-222274f4465e",
+    "amount": 40000000,
+    "currency": "NGN"
+  }
+]
+```
+
+Expected status:
+
+`AMOUNT_MISMATCH`
+
+### 5. Currency Mismatch Test
+
+Submit an existing internal transaction reference and amount with a different currency.
+
+Example:
+
+```json
+[
+  {
+    "reference": "a3af141c-6008-467c-aeb1-222274f4465e",
+    "amount": 50000000,
+    "currency": "USD"
+  }
+]
+```
+
+Expected status:
+
+`CURRENCY_MISMATCH`
+
+### 6. Missing Internal Transaction Test
+
+Submit an external transaction with a reference that does not exist internally.
+
+Expected status:
+
+`MISSING_INTERNAL`
+
+### 7. Duplicate External Transaction Test
+
+Submit the same external reference twice within one batch.
+
+Expected:
+
+- First occurrence is reconciled normally.
+- Subsequent occurrence is classified as `DUPLICATE_EXTERNAL`.
+
+### 8. Validation Tests
+
+Test the following invalid requests:
+
+- Empty request body.
+- Empty transaction reference.
+- Missing amount.
+- Zero amount.
+- Negative amount.
+- Missing currency.
+
+Expected: Request validation rejects invalid transaction input.
+
+### Testing Notes
+
+Reconciliation is currently tested using locally supplied external transaction records. Real payment-provider transaction feeds are not yet integrated.
