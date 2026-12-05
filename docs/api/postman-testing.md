@@ -255,3 +255,104 @@ Simulates an incoming salary notification from a payment provider and triggers P
   "amount": 50000000
 }
 ```
+
+## Payout Management
+
+### Create Payout
+
+POST `/api/v1/payouts?beneficiaryId=1&amount=5000000`
+
+Creates a payout record for a beneficiary.
+
+### Get All Payouts
+
+GET `/api/v1/payouts`
+
+Returns all recorded payouts.
+
+### Get Beneficiary Payouts
+
+GET `/api/v1/payouts/beneficiary/1`
+
+Returns payout history for a specific beneficiary.
+
+### Complete Payout
+
+PATCH `/api/v1/payouts/1/complete`
+
+Updates the payout status to COMPLETED.
+
+### Testing Results
+
+- Payout creation: 200 OK
+- Payout listing: 200 OK
+- Beneficiary payout history: 200 OK
+- Payout completion endpoint implemented
+
+### Limitation
+
+Payouts are simulated records. COMPLETED status does not represent a real bank transfer.
+
+## Salary Webhook & Duplicate Event Protection
+
+### Endpoint
+
+`POST /api/v1/webhooks/salary`
+
+### Purpose
+
+Simulates an incoming salary payment webhook and triggers automatic salary allocation.
+
+The system uses a persistent event ID to prevent the same salary event from being processed more than once.
+
+### Request Body
+
+```json
+{
+  "eventId": "salary-event-001",
+  "accountReference": "user-account-001",
+  "amount": 50000000
+}
+```
+
+Amount is represented in minor currency units (kobo). `50000000` represents ₦500,000.
+
+### Test 1: Process a New Salary Event
+
+Send the request with a new event ID.
+
+Expected:
+
+- HTTP 200 OK
+- Salary allocation calculated
+- Wallet allocations credited
+- Beneficiary allocations create payout records
+- Event recorded as completed
+
+### Test 2: Retry the Same Event
+
+Send the exact same request again.
+
+Expected:
+
+- HTTP 200 OK
+- Existing event recognized
+- No additional wallet credit or payout creation
+
+### Test 3: Reuse Event ID With a Different Amount
+
+Keep the event ID but change the amount.
+
+Expected:
+
+- Request rejected
+- No additional salary processing
+- Current implementation returns HTTP 500 for this conflict; proper HTTP 409 handling remains a planned improvement
+
+### Implementation Notes
+
+- Salary events are stored persistently in the database.
+- Event IDs have a unique database constraint.
+- Webhook processing also uses the existing salary idempotency record.
+- This is a simulated webhook integration, not a verified real bank webhook.
+- Provider signature verification and robust concurrent duplicate handling remain future improvements.

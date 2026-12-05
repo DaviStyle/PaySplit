@@ -342,3 +342,35 @@ Required header:
 - Actual bank/provider integration is not yet implemented.
 - Beneficiary payouts are not yet executed by salary processing.
 - Idempotency currently protects sequential retries; concurrent duplicate requests still require stronger handling.
+
+## Salary Webhook Duplicate Event Protection
+
+Implemented persistent duplicate salary event protection.
+
+### Changes
+
+- Added `ProcessedSalaryEvent` entity.
+- Added `ProcessedSalaryEventRepository`.
+- Updated `SalaryProcessingService` to check existing salary event IDs.
+- Added database persistence for processed webhook events.
+- Prevented repeated wallet credits and payout creation for sequential duplicate events.
+- Added event amount validation to prevent reuse of an event ID with a different salary amount.
+- Updated salary processing controller to supply a consistent event ID.
+
+### Testing
+
+- Maven compilation successful.
+- Postman webhook request returned HTTP 200 OK.
+- Repeated event returned HTTP 200 OK without duplicate processing.
+- Reusing an event ID with a different amount was rejected.
+
+### Limitations
+
+- Conflict currently produces HTTP 500 instead of HTTP 409.
+- Webhook provider signature verification is not implemented.
+- Concurrent webhook retry handling requires additional hardening.
+- Current webhook integration is simulated.
+
+### Status
+
+Completed and manually tested.

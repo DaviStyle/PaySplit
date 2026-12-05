@@ -1,6 +1,7 @@
 package com.paysplit.allocation;
 
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/salary")
@@ -19,6 +20,8 @@ public class SalaryProcessingController {
             @RequestHeader("Idempotency-Key") String idempotencyKey) {
 
         return salaryProcessingService.processSalary(
-                salaryAmount, idempotencyKey);
+                salaryAmount,
+                idempotencyKey,
+                "manual-" + idempotencyKey);
     }
 }

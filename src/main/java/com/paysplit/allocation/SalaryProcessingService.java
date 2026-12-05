@@ -1,11 +1,11 @@
 package com.paysplit.allocation;
 
+import com.paysplit.beneficiary.BeneficiaryRepository;
+import com.paysplit.payout.PayoutService;
 import com.paysplit.transaction.WalletTransactionService;
 import com.paysplit.wallet.WalletRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SalaryProcessingService {
@@ -13,36 +13,77 @@ public class SalaryProcessingService {
     private final AllocationService allocationService;
     private final WalletTransactionService walletTransactionService;
     private final WalletRepository walletRepository;
-    private final SalaryProcessingRecordRepository recordRepository;
+    private final PayoutService payoutService;
+    private final BeneficiaryRepository beneficiaryRepository;
+    private final SalaryProcessingRecordRepository processingRecordRepository;
+    private final ProcessedSalaryEventRepository eventRepository;
 
     public SalaryProcessingService(
             AllocationService allocationService,
             WalletTransactionService walletTransactionService,
             WalletRepository walletRepository,
-            SalaryProcessingRecordRepository recordRepository) {
+            PayoutService payoutService,
+            BeneficiaryRepository beneficiaryRepository,
+            SalaryProcessingRecordRepository processingRecordRepository,
+            ProcessedSalaryEventRepository eventRepository) {
 
         this.allocationService = allocationService;
         this.walletTransactionService = walletTransactionService;
         this.walletRepository = walletRepository;
-        this.recordRepository = recordRepository;
+        this.payoutService = payoutService;
+        this.beneficiaryRepository = beneficiaryRepository;
+        this.processingRecordRepository = processingRecordRepository;
+        this.eventRepository = eventRepository;
     }
 
     @Transactional
-    public AllocationResult processSalary(Long salaryAmount, String idempotencyKey) {
+    public AllocationResult processSalary(
+            Long salaryAmount,
+            String idempotencyKey,
+            String eventId) {
 
-        if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Idempotency-Key is required");
+        if (salaryAmount == null || salaryAmount <= 0) {
+            throw new IllegalArgumentException("Salary amount must be positive");
         }
 
-        var existing = recordRepository.findByIdempotencyKey(idempotencyKey);
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("Idempotency key is required");
+        }
 
-        if (existing.isPresent()) {
-            SalaryProcessingRecord record = existing.get();
+        if (eventId == null || eventId.isBlank()) {
+            throw new IllegalArgumentException("Salary event ID is required");
+        }
+
+        // Check whether this provider salary event was already processed.
+        var existingEvent = eventRepository.findByEventId(eventId);
+
+        if (existingEvent.isPresent()) {
+
+            ProcessedSalaryEvent salaryEvent = existingEvent.get();
+
+            if (!salaryEvent.getAmount().equals(salaryAmount)) {
+                throw new IllegalArgumentException(
+                        "Event ID already used with a different salary amount");
+            }
+
+            if ("COMPLETED".equals(salaryEvent.getStatus())) {
+                return allocationService.calculate(salaryAmount);
+            }
+
+            throw new IllegalArgumentException(
+                    "Salary event is already being processed");
+        }
+
+        // Check the normal idempotency key.
+        var existingRecord = processingRecordRepository
+                .findByIdempotencyKey(idempotencyKey);
+
+        if (existingRecord.isPresent()) {
+
+            SalaryProcessingRecord record = existingRecord.get();
 
             if (!record.getSalaryAmount().equals(salaryAmount)) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
+                throw new IllegalArgumentException(
                         "Idempotency key already used with a different salary amount");
             }
 
@@ -50,34 +91,56 @@ public class SalaryProcessingService {
                 return allocationService.calculate(salaryAmount);
             }
 
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Salary request is already processing");
+            throw new IllegalArgumentException(
+                    "This salary processing request is already in progress");
         }
 
+        // Persist the event before processing.
+        ProcessedSalaryEvent salaryEvent = new ProcessedSalaryEvent(eventId, salaryAmount);
+
+        eventRepository.saveAndFlush(salaryEvent);
+
+        // Persist the idempotency record.
         SalaryProcessingRecord record = new SalaryProcessingRecord(idempotencyKey, salaryAmount);
 
-        recordRepository.saveAndFlush(record);
+        processingRecordRepository.saveAndFlush(record);
 
+        // Calculate the salary distribution.
         AllocationResult result = allocationService.calculate(salaryAmount);
 
+        // Execute each allocation.
         for (AllocationItem item : result.allocations()) {
 
-            if ("WALLET".equals(item.destinationType())) {
+            if ("WALLET".equalsIgnoreCase(item.destinationType())) {
 
                 if (!walletRepository.existsById(item.destinationId())) {
-                    throw new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
+                    throw new IllegalArgumentException(
                             "Wallet not found: " + item.destinationId());
                 }
 
                 walletTransactionService.creditWallet(
                         item.destinationId(),
                         item.allocatedAmount());
+
+            } else if ("BENEFICIARY".equalsIgnoreCase(item.destinationType())) {
+
+                if (!beneficiaryRepository.existsById(item.destinationId())) {
+                    throw new IllegalArgumentException(
+                            "Beneficiary not found: " + item.destinationId());
+                }
+
+                payoutService.createPayout(
+                        item.destinationId(),
+                        item.allocatedAmount());
             }
         }
 
+        // Mark both records as completed.
         record.markCompleted();
-        recordRepository.save(record);
+        processingRecordRepository.save(record);
+
+        salaryEvent.markCompleted();
+        eventRepository.save(salaryEvent);
 
         return result;
     }

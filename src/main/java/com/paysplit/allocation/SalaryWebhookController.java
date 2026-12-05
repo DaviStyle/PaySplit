@@ -20,6 +20,7 @@ public class SalaryWebhookController {
 
         return salaryProcessingService.processSalary(
                 request.amount(),
-                "webhook-" + request.eventId());
+                "webhook-" + request.eventId(),
+                request.eventId());
     }
 }
