@@ -374,3 +374,34 @@ Implemented persistent duplicate salary event protection.
 ### Status
 
 Completed and manually tested.
+
+## KYC Verification and Payout Restrictions
+
+### Implemented
+
+- Added KYC status enum: UNVERIFIED, PENDING, VERIFIED, REJECTED.
+- Added persistent KYC record entity and repository.
+- Added NIN and BVN submission request validation.
+- Added KYC submission endpoint.
+- Added KYC status endpoint.
+- Added simulated verification flow.
+- Integrated KYC status checks into payout creation.
+- Blocked payouts when KYC is not verified.
+
+### Testing
+
+- Maven compilation successful.
+- KYC submission tested successfully in Postman.
+- KYC status endpoint tested.
+- Payout creation after verification tested successfully.
+
+### Limitations
+
+- Verification is simulated.
+- No external NIN/BVN provider integration.
+- User ownership is not connected to real authentication.
+- Current payout restriction uses a temporary assessment-level user ID assumption.
+
+### Status
+
+Implemented and manually tested.

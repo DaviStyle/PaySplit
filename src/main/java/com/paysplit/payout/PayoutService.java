@@ -1,5 +1,7 @@
 package com.paysplit.payout;
 
+import com.paysplit.kyc.KycService;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,20 +12,28 @@ import java.util.UUID;
 public class PayoutService {
 
     private final PayoutRepository payoutRepository;
+    private final KycService kycService;
 
-    public PayoutService(PayoutRepository payoutRepository) {
+    public PayoutService(
+            PayoutRepository payoutRepository,
+            KycService kycService) {
         this.payoutRepository = payoutRepository;
+        this.kycService = kycService;
     }
 
     @Transactional
     public Payout createPayout(Long beneficiaryId, Long amount) {
 
-        if (beneficiaryId == null || beneficiaryId <= 0) {
-            throw new IllegalArgumentException("Invalid beneficiary ID");
-        }
-
         if (amount == null || amount <= 0) {
             throw new IllegalArgumentException("Payout amount must be positive");
+        }
+
+        // Assessment simulation: user ID 1 is the payout owner.
+        boolean verified = kycService.isVerified(1L);
+
+        if (!verified) {
+            throw new IllegalStateException(
+                    "KYC verification required before payouts");
         }
 
         Payout payout = new Payout(
@@ -44,12 +54,10 @@ public class PayoutService {
 
     @Transactional
     public Payout completePayout(Long id) {
-
         Payout payout = payoutRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Payout not found"));
 
         payout.markCompleted();
-
         return payoutRepository.save(payout);
     }
 }

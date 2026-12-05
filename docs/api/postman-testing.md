@@ -356,3 +356,54 @@ Expected:
 - Webhook processing also uses the existing salary idempotency record.
 - This is a simulated webhook integration, not a verified real bank webhook.
 - Provider signature verification and robust concurrent duplicate handling remain future improvements.
+
+## KYC Verification
+
+### Submit KYC
+
+**POST** `/api/v1/kyc/submit?userId=1`
+
+Request Body:
+
+```json
+{
+  "nin": "12345678901",
+  "bvn": "12345678901"
+}
+```
+
+Expected:
+
+- HTTP 200 OK
+- KYC record created
+- Status returned as VERIFIED
+
+Note: This is a simulated verification flow. No external NIN or BVN provider is connected.
+
+### Check KYC Status
+
+**GET** `/api/v1/kyc/status?userId=1`
+
+Expected:
+
+- HTTP 200 OK
+- Returns user ID, KYC status, submission time, and verification time.
+
+## Payout KYC Restriction
+
+### Create Payout
+
+**POST** `/api/v1/payouts?beneficiaryId=1&amount=5000000`
+
+Expected:
+
+- Payout creation allowed after KYC verification.
+- Unverified users are blocked from initiating payouts.
+
+### Implementation Notes
+
+- KYC records are stored persistently.
+- NIN and BVN format validation requires 11 digits.
+- Payout service checks KYC status before creating a payout.
+- Current implementation uses a simulated verification process and a temporary user ID assumption.
+- Real identity provider integration and authenticated user ownership remain future improvements.
