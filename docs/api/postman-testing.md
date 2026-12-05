@@ -95,3 +95,106 @@ Returns an array of registered beneficiaries.
 | Database persistence   | PASS   |
 | Account number masking | PASS   |
 | Basic authentication   | PASS   |
+
+## Split Rule Management API
+
+### 1. Create Percentage Split Rule
+
+**Method:** POST  
+**Endpoint:** `http://localhost:8080/api/v1/split-rules`  
+**Authorization:** Basic Auth  
+**Username:** david
+
+**Request Body:**
+
+```json
+{
+  "name": "Monthly Savings",
+  "type": "PERCENTAGE",
+  "amount": 2000,
+  "walletId": 1,
+  "beneficiaryId": null
+}
+```
+
+**Expected Result:** `201 Created`
+
+The rule allocates 20% of incoming salary to wallet ID 1. Percentage values use basis points, where 10000 represents 100%.
+
+### Test Results
+
+| Test                             | Result |
+| -------------------------------- | ------ |
+| Percentage split rule creation   | PASS   |
+| Wallet destination validation    | PASS   |
+| Nullable beneficiary destination | PASS   |
+| Database persistence             | PASS   |
+
+### Known Untested Scenarios
+
+- Fixed allocation creation.
+- Beneficiary destination allocation.
+- Invalid percentage above 100%.
+- Missing destination.
+- Both destinations supplied.
+- Nonexistent wallet or beneficiary.
+
+## Split Rule Management API
+
+**Date:** 2026-12-05
+
+### API Endpoints
+
+POST /api/v1/split-rules, GET /api/v1/split-rules
+
+### Test Results
+
+Percentage rule creation, wallet destination validation, nullable beneficiary ID, MySQL persistence
+
+## Salary Allocation Engine
+
+### Endpoint
+
+`GET /api/v1/allocations/calculate?salaryAmount=50000000`
+
+### Authentication
+
+HTTP Basic Authentication using the existing development credentials.
+
+### Test Results
+
+| Test                           | Expected Result                  | Observed Result |
+| ------------------------------ | -------------------------------- | --------------- |
+| Valid salary and split rules   | 200 OK with allocation breakdown | Passed          |
+| Percentage allocation          | Correct percentage of salary     | Passed          |
+| Fixed allocation               | Configured amount allocated      | Passed          |
+| Invalid salary amount          | Rejection                        | Tested          |
+| Percentage above 100%          | Rejection during rule creation   | Tested          |
+| Combined rules exceed salary   | Allocation rejected              | Passed          |
+| Over-allocation error handling | 400 Bad Request                  | Passed          |
+
+### Over-allocation Test
+
+Configured split rules exceeding a salary of ₦500,000.
+
+The allocation engine rejected the calculation.
+
+Initial response: HTTP 500 Internal Server Error.
+
+After updating the controller's exception handling: HTTP 400 Bad Request.
+
+### Money Representation
+
+Salary and allocation amounts are supplied in kobo.
+
+Example:
+₦500,000 = 50,000,000 kobo.
+
+Percentage rules use basis points.
+
+Example:
+20% = 2000 basis points.
+
+### Result
+
+The allocation endpoint successfully calculates distributions and prevents total allocations from exceeding the salary amount.

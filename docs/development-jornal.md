@@ -176,3 +176,99 @@ Implemented beneficiary management functionality to allow users to register bank
 - Bank account details are not yet encrypted at rest.
 - Bank account verification is not yet integrated with a payment provider.
 - Full production-grade authorization and ownership checks remain pending.
+
+## Split Rule Management API
+
+**Status:** Implemented and initial testing successful  
+**Date:** December 5, 2026
+
+### Overview
+
+Implemented the initial Split Rule management functionality. The API allows users to define how incoming salary funds should be allocated to a wallet or bank beneficiary.
+
+### Implemented Components
+
+- `SplitRule` — JPA entity representing allocation rules.
+- `SplitRuleType` — Enum representing rule types such as FIXED and PERCENTAGE.
+- `SplitRuleRepository` — Database persistence.
+- `CreateSplitRuleRequest` — Request DTO with validation.
+- `SplitRuleResponse` — Response DTO.
+- `SplitRuleService` — Creation, destination validation, and retrieval logic.
+- `SplitRuleController` — REST API endpoints.
+
+### API Endpoints
+
+- `POST /api/v1/split-rules` — Create a split rule.
+- `GET /api/v1/split-rules` — Retrieve split rules.
+
+### Validation
+
+- Rule name and type are required.
+- Amount must be positive.
+- Percentage allocation cannot exceed 100%.
+- Exactly one destination must be selected.
+- The selected wallet or beneficiary must exist.
+
+### Testing
+
+- Percentage split rule creation tested successfully.
+- HTTP 201 Created received.
+- MySQL persistence confirmed.
+- Wallet destination accepted with beneficiary ID set to null.
+
+### Known Limitations
+
+- Rules are not yet associated with individual users.
+- Allocation execution engine is not implemented.
+- Total percentage allocation across multiple rules is not yet validated.
+- Fixed and percentage rules have not yet been tested through actual salary allocation.
+- Automated execution, ledger posting, and payment provider integration remain pending.
+
+## Salary Allocation Engine
+
+### Overview
+
+Implemented the Salary Allocation Engine, the core component responsible for calculating how an incoming salary is distributed across configured split rules.
+
+The engine calculates allocations but does not execute bank transfers or move funds.
+
+### Components Implemented
+
+- `AllocationRequest.java` — represents the salary amount used for allocation calculations.
+- `AllocationResult.java` — represents the salary, total allocated amount, remaining balance, and allocation breakdown.
+- `AllocationItem.java` — represents an individual allocation generated from a split rule.
+- `AllocationEngine.java` — performs the allocation calculations.
+- `AllocationService.java` — retrieves saved split rules and passes them to the engine.
+- `AllocationController.java` — exposes the calculation through a REST endpoint.
+
+### Calculation Logic
+
+- Salary amounts are represented in kobo to avoid floating-point monetary calculations.
+- Fixed split rules allocate their configured amount.
+- Percentage split rules use basis points, where 10000 represents 100%.
+- Percentage allocations are calculated against the original salary.
+- Percentage calculations use integer arithmetic and round down to the nearest kobo.
+- Inactive rules are skipped.
+- The engine calculates total allocation and remaining salary.
+- The engine rejects allocations exceeding the available salary.
+
+### API Endpoint
+
+`GET /api/v1/allocations/calculate?salaryAmount={amount}`
+
+### Error Handling
+
+During implementation, the AllocationEngine was initially not registered as a Spring bean. Adding `@Component` allowed Spring to inject it into AllocationService.
+
+An over-allocation test initially returned HTTP 500 because the IllegalArgumentException was not handled as a client error. The controller was updated to translate the exception into HTTP 400 Bad Request.
+
+### Current Limitations
+
+- The allocation engine does not execute actual transfers.
+- User-specific split rule ownership has not yet been implemented.
+- Destination validation and financial transaction recording require further work.
+- A standardized API error response format is still pending.
+
+### Status
+
+Implemented and tested locally using Postman.

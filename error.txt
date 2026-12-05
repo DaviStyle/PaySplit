@@ -242,3 +242,55 @@ Cause: The request used an incorrect endpoint path.
 Resolution: Corrected the request to /api/v1/wallets.
 
 Status: Resolved.
+
+
+ERR-009: Split Rule Destination Database Constraint
+
+Problem:
+Creating a percentage split rule with a wallet destination and a null beneficiary ID initially returned HTTP 500.
+
+Cause:
+The existing MySQL schema required beneficiary_id to be NOT NULL, despite the updated entity allowing nullable destinations.
+
+Resolution:
+Updated the entity mapping and existing database column constraint to allow nullable wallet and beneficiary IDs.
+
+Verification:
+Successfully created a split rule through Postman and received HTTP 201 Created.
+
+Lesson:
+Changing JPA entity constraints does not always update existing database constraints as expected. Existing schema changes must be inspected and applied explicitly when necessary.
+
+
+## Error: AllocationEngine Bean Not Found
+
+### Error Message
+Spring failed to start because AllocationService required an AllocationEngine bean that could not be found.
+
+### Cause
+AllocationEngine was a plain Java class and was not registered as a Spring-managed component.
+
+### Fix
+Added the `@Component` annotation to AllocationEngine.
+
+### Result
+Spring successfully injected AllocationEngine into AllocationService, allowing the application to start.
+
+---
+
+## Error: Over-allocation Returned HTTP 500
+
+### Error Message
+An over-allocation calculation returned HTTP 500 Internal Server Error.
+
+### Cause
+The AllocationEngine threw IllegalArgumentException when split rules allocated more than the available salary. The controller did not handle the exception, so Spring treated it as an internal server error.
+
+### Fix
+Updated AllocationController to catch IllegalArgumentException and convert it to ResponseStatusException with HTTP 400 Bad Request.
+
+### Result
+The API correctly rejects over-allocation with HTTP 400 instead of HTTP 500.
+
+### Future Improvement
+Implement a global exception handler using @RestControllerAdvice to return consistent and descriptive API error responses.
