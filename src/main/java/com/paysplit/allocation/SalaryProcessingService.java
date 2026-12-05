@@ -4,8 +4,16 @@ import com.paysplit.beneficiary.BeneficiaryRepository;
 import com.paysplit.payout.PayoutService;
 import com.paysplit.transaction.WalletTransactionService;
 import com.paysplit.wallet.WalletRepository;
+
+import com.paysplit.ledger.LedgerAccountCode;
+import com.paysplit.ledger.LedgerPostingService;
+import com.paysplit.ledger.dto.JournalRequest;
+import com.paysplit.ledger.dto.JournalLineRequest;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class SalaryProcessingService {
@@ -17,6 +25,7 @@ public class SalaryProcessingService {
     private final BeneficiaryRepository beneficiaryRepository;
     private final SalaryProcessingRecordRepository processingRecordRepository;
     private final ProcessedSalaryEventRepository eventRepository;
+    private final LedgerPostingService ledgerPostingService;
 
     public SalaryProcessingService(
             AllocationService allocationService,
@@ -25,7 +34,8 @@ public class SalaryProcessingService {
             PayoutService payoutService,
             BeneficiaryRepository beneficiaryRepository,
             SalaryProcessingRecordRepository processingRecordRepository,
-            ProcessedSalaryEventRepository eventRepository) {
+            ProcessedSalaryEventRepository eventRepository,
+            LedgerPostingService ledgerPostingService) {
 
         this.allocationService = allocationService;
         this.walletTransactionService = walletTransactionService;
@@ -34,6 +44,7 @@ public class SalaryProcessingService {
         this.beneficiaryRepository = beneficiaryRepository;
         this.processingRecordRepository = processingRecordRepository;
         this.eventRepository = eventRepository;
+        this.ledgerPostingService = ledgerPostingService;
     }
 
     @Transactional
@@ -43,18 +54,21 @@ public class SalaryProcessingService {
             String eventId) {
 
         if (salaryAmount == null || salaryAmount <= 0) {
-            throw new IllegalArgumentException("Salary amount must be positive");
+            throw new IllegalArgumentException(
+                    "Salary amount must be positive");
         }
 
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new IllegalArgumentException("Idempotency key is required");
+            throw new IllegalArgumentException(
+                    "Idempotency key is required");
         }
 
         if (eventId == null || eventId.isBlank()) {
-            throw new IllegalArgumentException("Salary event ID is required");
+            throw new IllegalArgumentException(
+                    "Salary event ID is required");
         }
 
-        // Check whether this provider salary event was already processed.
+        // Check provider event idempotency.
         var existingEvent = eventRepository.findByEventId(eventId);
 
         if (existingEvent.isPresent()) {
@@ -74,7 +88,7 @@ public class SalaryProcessingService {
                     "Salary event is already being processed");
         }
 
-        // Check the normal idempotency key.
+        // Check request idempotency.
         var existingRecord = processingRecordRepository
                 .findByIdempotencyKey(idempotencyKey);
 
@@ -95,20 +109,20 @@ public class SalaryProcessingService {
                     "This salary processing request is already in progress");
         }
 
-        // Persist the event before processing.
+        // Register provider event.
         ProcessedSalaryEvent salaryEvent = new ProcessedSalaryEvent(eventId, salaryAmount);
 
         eventRepository.saveAndFlush(salaryEvent);
 
-        // Persist the idempotency record.
+        // Register idempotency key.
         SalaryProcessingRecord record = new SalaryProcessingRecord(idempotencyKey, salaryAmount);
 
         processingRecordRepository.saveAndFlush(record);
 
-        // Calculate the salary distribution.
+        // Calculate salary distribution.
         AllocationResult result = allocationService.calculate(salaryAmount);
 
-        // Execute each allocation.
+        // Execute allocations.
         for (AllocationItem item : result.allocations()) {
 
             if ("WALLET".equalsIgnoreCase(item.destinationType())) {
@@ -118,6 +132,8 @@ public class SalaryProcessingService {
                             "Wallet not found: " + item.destinationId());
                 }
 
+                // WalletTransactionService creates its own
+                // balanced journal entry atomically.
                 walletTransactionService.creditWallet(
                         item.destinationId(),
                         item.allocatedAmount());
@@ -129,13 +145,34 @@ public class SalaryProcessingService {
                             "Beneficiary not found: " + item.destinationId());
                 }
 
+                // Create beneficiary payout.
                 payoutService.createPayout(
                         item.destinationId(),
                         item.allocatedAmount());
+
+                // Journal beneficiary payable.
+                String journalReference = "SALARY-BENEFICIARY-" + eventId
+                        + "-" + item.destinationId();
+
+                JournalRequest journalRequest = new JournalRequest(
+                        journalReference,
+                        "Salary beneficiary allocation",
+                        "NGN",
+                        List.of(
+                                new JournalLineRequest(
+                                        LedgerAccountCode.PAYMENTS_CLEARING,
+                                        item.allocatedAmount(),
+                                        0L),
+                                new JournalLineRequest(
+                                        LedgerAccountCode.BENEFICIARY_PAYABLE,
+                                        0L,
+                                        item.allocatedAmount())));
+
+                ledgerPostingService.post(journalRequest);
             }
         }
 
-        // Mark both records as completed.
+        // Mark records completed.
         record.markCompleted();
         processingRecordRepository.save(record);
 

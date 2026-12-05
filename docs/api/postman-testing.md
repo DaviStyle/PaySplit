@@ -451,7 +451,6 @@ The scheduler checks for due salary jobs every 60 seconds.
 
 Due jobs are processed through the existing salary processing service and their statuses are updated accordingly.
 
-
 ## Reconciliation API Testing
 
 ### Base URL
@@ -624,3 +623,48 @@ Expected: Request validation rejects invalid transaction input.
 ### Testing Notes
 
 Reconciliation is currently tested using locally supplied external transaction records. Real payment-provider transaction feeds are not yet integrated.
+
+## Paystack Sandbox Payment Integration
+
+**Date:** December 5, 2026  
+**Status:** Payment initialization implemented and checkout tested. Webhook processing pending public deployment.
+
+### Objective
+
+Integrate Paystack as an external payment provider to support salary payment collection through a hosted checkout flow.
+
+### Implementation
+
+- Added Paystack configuration using environment variables.
+- Configured Paystack API base URL.
+- Implemented payment initialization using Paystack's Transaction Initialize API.
+- Added payment initialization endpoint:
+  `POST /api/v1/paystack/initialize`
+- Generated unique payment references for transactions.
+- Implemented hosted checkout URL generation.
+- Added webhook signature verification using HMAC SHA512 and the Paystack secret key.
+- Added a webhook endpoint:
+  `POST /api/v1/paystack/webhook`
+- Webhook processing is designed to recognize successful Paystack charges and trigger salary processing.
+
+### Testing
+
+- Spring Boot application compiled successfully after updating Jackson 3 imports.
+- Payment initialization endpoint was tested using Postman.
+- Paystack hosted checkout opened successfully.
+- A test card payment reached the success screen.
+- Local database inspection confirmed that the payment had not yet triggered wallet crediting or salary processing.
+
+### Current Limitation
+
+The backend is running locally and is not publicly accessible. Paystack cannot deliver its webhook to localhost without a public tunnel or deployment.
+
+### Next Steps
+
+1. Deploy the backend to Railway.
+2. Configure production-like environment variables and database connectivity.
+3. Register the public webhook URL in the Paystack dashboard.
+4. Verify webhook signatures and transaction details.
+5. Confirm successful payments trigger salary allocation and ledger posting.
+6. Test duplicate webhook delivery and idempotency.
+7. Document the complete payment lifecycle.
