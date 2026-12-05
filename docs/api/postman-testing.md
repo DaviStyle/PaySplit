@@ -198,3 +198,40 @@ Example:
 ### Result
 
 The allocation endpoint successfully calculates distributions and prevents total allocations from exceeding the salary amount.
+
+### Salary Processing with Idempotency
+
+**Endpoint:** `POST /api/v1/salary/process`
+
+**Purpose:** Processes incoming salary according to the user's configured split rules and prevents duplicate wallet credits when the same request is retried.
+
+**Query Parameter:**
+
+- `salaryAmount` — Salary amount in kobo.
+
+**Required Header:**
+
+- `Idempotency-Key` — A unique identifier for each salary processing request.
+
+**Example Request:**
+
+`POST http://localhost:8080/api/v1/salary/process?salaryAmount=50000000`
+
+Header:
+`Idempotency-Key: salary-dec-001`
+
+**Expected Behavior:**
+
+1. First request processes salary and credits eligible wallets.
+2. Repeating the same request with the same key does not execute wallet credits again.
+3. Reusing the key with a different salary amount returns HTTP 409 Conflict.
+4. A new idempotency key represents a new processing request.
+
+**Testing:**
+
+- Send the request twice with the same key.
+- Check wallet balance before and after the retry.
+- Confirm that the second request does not increase the balance again.
+
+**Limitation:**
+Sequential retries are protected. Concurrent duplicate requests still require additional handling.
