@@ -235,3 +235,23 @@ Header:
 
 **Limitation:**
 Sequential retries are protected. Concurrent duplicate requests still require additional handling.
+
+## Salary Webhook Simulation
+
+### Endpoint
+
+POST `/api/v1/webhooks/salary`
+
+### Purpose
+
+Simulates an incoming salary notification from a payment provider and triggers PaySplit's salary allocation engine.
+
+### Request Body
+
+```json
+{
+  "eventId": "salary-event-001",
+  "accountReference": "user-account-001",
+  "amount": 50000000
+}
+```
