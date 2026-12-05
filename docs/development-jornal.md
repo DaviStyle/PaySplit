@@ -272,3 +272,42 @@ An over-allocation test initially returned HTTP 500 because the IllegalArgumentE
 ### Status
 
 Implemented and tested locally using Postman.
+
+## Wallet Transactions and Ledger
+
+### Implemented
+
+- Wallet credit operation
+- Wallet debit operation
+- Automatic wallet balance updates
+- Transaction record creation
+- Ledger entry recording
+- Transaction references
+- Balance after each movement
+- Wallet transaction history endpoint
+
+### API Endpoints
+
+- POST `/api/v1/wallet-transactions/{walletId}/credit?amount={amount}`
+- POST `/api/v1/wallet-transactions/{walletId}/debit?amount={amount}`
+- GET `/api/v1/wallet-transactions/{walletId}/history`
+
+### Testing
+
+Tested successfully using Postman.
+
+- Credit request returned HTTP 200.
+- Debit request returned HTTP 200.
+- Wallet balance updated correctly.
+- Ledger history returned transaction references, entry types, amounts, and balance after movement.
+
+### Current Limitations
+
+- Wallet movements are currently simulated internally.
+- Real payment provider integration is not implemented.
+- The ledger is not yet a full double-entry accounting system.
+- User ownership and production-grade transaction authorization remain incomplete.
+
+### Next Feature
+
+Salary processing workflow connecting split rules, allocation calculations, wallet credits, and transaction records.

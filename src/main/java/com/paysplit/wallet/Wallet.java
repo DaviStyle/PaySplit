@@ -24,6 +24,9 @@ public class Wallet {
     private String currency;
 
     @Column(nullable = false)
+    private Long balance = 0L;
+
+    @Column(nullable = false)
     private boolean active = true;
 
     @Column(nullable = false)
@@ -49,11 +52,35 @@ public class Wallet {
         return currency;
     }
 
+    public Long getBalance() {
+        return balance;
+    }
+
     public boolean isActive() {
         return active;
     }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void credit(Long amount) {
+        if (amount == null || amount <= 0) {
+            throw new IllegalArgumentException("Credit amount must be positive");
+        }
+
+        balance = Math.addExact(balance, amount);
+    }
+
+    public void debit(Long amount) {
+        if (amount == null || amount <= 0) {
+            throw new IllegalArgumentException("Debit amount must be positive");
+        }
+
+        if (amount > balance) {
+            throw new IllegalArgumentException("Insufficient wallet balance");
+        }
+
+        balance -= amount;
     }
 }
