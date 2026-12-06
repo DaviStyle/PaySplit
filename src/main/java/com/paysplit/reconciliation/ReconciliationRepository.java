@@ -1,11 +1,12 @@
 package com.paysplit.reconciliation;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
+public interface ReconciliationRepository extends JpaRepository<Reconciliation, Long> {
 
-public interface ReconciliationRepository
-        extends JpaRepository<Reconciliation, Long> {
+    Page<Reconciliation> findAllByOrderByReconciledAtDesc(Pageable pageable);
 
-    List<Reconciliation> findByStatus(ReconciliationStatus status);
+    Page<Reconciliation> findByStatusOrderByReconciledAtDesc(ReconciliationStatus status, Pageable pageable);
 }

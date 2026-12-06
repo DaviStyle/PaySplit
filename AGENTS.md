@@ -9,10 +9,10 @@
 
 ## 2. Technology
 
-- Java 25 LTS
-- Spring Boot
+- Java 21 LTS
+- Spring Boot 4
 - Maven
-- MySQL
+- PostgreSQL (Neon in production), Flyway migrations
 - Spring Data JPA
 - Spring Security
 - OpenAPI / Swagger
@@ -62,3 +62,10 @@ A feature is not complete until:
 - Errors are handled appropriately.
 - Documentation is updated where necessary.
 - Changes are committed to Git.
+
+## 8. How to run and test
+
+- Run locally with no provider keys: `SPRING_PROFILES_ACTIVE=sandbox DB_PASSWORD=paysplit ./mvnw spring-boot:run`
+- Tests: `./mvnw test` (H2, PostgreSQL mode). Set `TEST_DB_URL` to run them on real Postgres.
+- Full journey: `LOG=app.log ./scripts/smoke-test.sh`. Check the docs against the live API: `scripts/check-api-docs.py`.
+- Every money movement goes through `LedgerService.post` inside a transaction. Never update balances directly.

@@ -1,11 +1,13 @@
 package com.paysplit.wallet;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
+/**
+ * A purpose-based savings pot inside PaySplit. It has no balance column on purpose:
+ * its balance is the sum of its ledger lines.
+ */
 @Entity
 @Table(name = "wallets")
 public class Wallet {
@@ -13,74 +15,55 @@ public class Wallet {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @NotBlank
+    @Column(nullable = false)
+    private Long userId;
     @Column(nullable = false)
     private String name;
-
-    @NotBlank
-    @Size(min = 3, max = 3)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private WalletCategory category;
     @Column(nullable = false, length = 3)
     private String currency;
-
-    @Column(nullable = false)
-    private Long balance = 0L;
-
+    private Long targetAmount;
     @Column(nullable = false)
     private boolean active = true;
-
     @Column(nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private Instant createdAt;
+    @Column(nullable = false)
+    private Instant updatedAt;
 
     protected Wallet() {
     }
 
-    public Wallet(String name, String currency) {
+    public Wallet(Long userId, String name, WalletCategory category, String currency, Long targetAmount, Instant now) {
+        this.userId = userId;
         this.name = name;
+        this.category = category;
         this.currency = currency;
+        this.targetAmount = targetAmount;
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 
-    public Long getId() {
-        return id;
+    public void update(String name, WalletCategory category, Long targetAmount, boolean clearTarget, Instant now) {
+        if (name != null) this.name = name;
+        if (category != null) this.category = category;
+        if (clearTarget) this.targetAmount = null;
+        else if (targetAmount != null) this.targetAmount = targetAmount;
+        this.updatedAt = now;
     }
 
-    public String getName() {
-        return name;
+    public void deactivate(Instant now) {
+        this.active = false;
+        this.updatedAt = now;
     }
 
-    public String getCurrency() {
-        return currency;
-    }
-
-    public Long getBalance() {
-        return balance;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void credit(Long amount) {
-        if (amount == null || amount <= 0) {
-            throw new IllegalArgumentException("Credit amount must be positive");
-        }
-
-        balance = Math.addExact(balance, amount);
-    }
-
-    public void debit(Long amount) {
-        if (amount == null || amount <= 0) {
-            throw new IllegalArgumentException("Debit amount must be positive");
-        }
-
-        if (amount > balance) {
-            throw new IllegalArgumentException("Insufficient wallet balance");
-        }
-
-        balance -= amount;
-    }
+    public Long getId() { return id; }
+    public Long getUserId() { return userId; }
+    public String getName() { return name; }
+    public WalletCategory getCategory() { return category; }
+    public String getCurrency() { return currency; }
+    public Long getTargetAmount() { return targetAmount; }
+    public boolean isActive() { return active; }
+    public Instant getCreatedAt() { return createdAt; }
 }
