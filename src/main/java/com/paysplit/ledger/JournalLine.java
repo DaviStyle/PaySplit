@@ -1,8 +1,10 @@
 package com.paysplit.ledger;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Immutable;
 
 @Entity
+@Immutable
 @Table(name = "journal_lines")
 public class JournalLine {
 
@@ -14,25 +16,21 @@ public class JournalLine {
     @JoinColumn(name = "journal_entry_id", nullable = false)
     private JournalEntry journalEntry;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private LedgerAccountCode accountCode;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ledger_account_id", nullable = false)
+    private LedgerAccount ledgerAccount;
 
     @Column(nullable = false)
-    private Long debit;
+    private long debit;
 
     @Column(nullable = false)
-    private Long credit;
+    private long credit;
 
     protected JournalLine() {
     }
 
-    public JournalLine(
-            LedgerAccountCode accountCode,
-            Long debit,
-            Long credit) {
-
-        this.accountCode = accountCode;
+    JournalLine(LedgerAccount ledgerAccount, long debit, long credit) {
+        this.ledgerAccount = ledgerAccount;
         this.debit = debit;
         this.credit = credit;
     }
@@ -41,19 +39,8 @@ public class JournalLine {
         this.journalEntry = journalEntry;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public LedgerAccountCode getAccountCode() {
-        return accountCode;
-    }
-
-    public Long getDebit() {
-        return debit;
-    }
-
-    public Long getCredit() {
-        return credit;
-    }
+    public Long getId() { return id; }
+    public LedgerAccount getLedgerAccount() { return ledgerAccount; }
+    public long getDebit() { return debit; }
+    public long getCredit() { return credit; }
 }
