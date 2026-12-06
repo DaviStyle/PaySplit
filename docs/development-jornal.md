@@ -671,3 +671,11 @@ After the fixes: every status code returned is documented, no response has undoc
 - Every example body in the reference was checked against its schema: no unknown fields, no missing required fields.
 - Added `docs/requirements-checklist.md`, which maps each line of the role brief to the code and to the test that proves it.
 - Docs check re-run: 59/59 endpoints match. Tests: 20/20.
+
+## 08:48 · Live on Render + Neon
+- Neon project `paysplit` in AWS US East 2 (Ohio). Using the direct host (not `-pooler`), because Flyway's lock and `SELECT ... FOR UPDATE` need a real session.
+- Render web service (Docker, free plan), with the same region as the database.
+- Secrets were generated locally with a cryptographic random generator and set only in Render's Environment.
+- First start failed with a wrong database password (ERR-015). Fixed by resetting the Neon password.
+- The second deploy is **Live**: Flyway created the schema in Neon on the first start, and the admin account was seeded.
+- KYC currently runs with `KYC_PROVIDER=sandbox` until the Dojah sandbox keys are added.
