@@ -4027,12 +4027,6 @@
           },
           "activate": {
             "type": "boolean"
-          },
-          "singleDestination": {
-            "type": "boolean"
-          },
-          "percentageInRange": {
-            "type": "boolean"
           }
         },
         "required": [
@@ -4448,9 +4442,6 @@
           "confirmPassword": {
             "type": "string",
             "minLength": 1
-          },
-          "passwordConfirmed": {
-            "type": "boolean"
           }
         },
         "required": [
@@ -4783,9 +4774,6 @@
             "type": "string",
             "maxLength": 50,
             "minLength": 0
-          },
-          "phoneValidForCountry": {
-            "type": "boolean"
           }
         }
       },

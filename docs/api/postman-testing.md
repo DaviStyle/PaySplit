@@ -1,6 +1,7 @@
 # Testing the API with Postman (or curl)
 
 ## Files
+- **Readable API reference:** [`api-reference.md`](api-reference.md) (every endpoint, fields, rules, examples, errors)
 - **Postman collection:** [`PaySplit.postman_collection.json`](PaySplit.postman_collection.json). Import it in Postman with **Import → File**.
 - **OpenAPI spec:** [`openapi.json`](openapi.json). Postman can also import this directly. The live version is at `/v3/api-docs`, and Swagger UI is at `/swagger-ui.html`.
 - **curl version of the whole journey:** [`scripts/smoke-test.sh`](../../scripts/smoke-test.sh)

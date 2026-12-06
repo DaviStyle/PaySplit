@@ -18,11 +18,13 @@ public final class SplitRuleDtos {
             @NotNull @Min(1) @Max(1000) Integer priority,
             Boolean activate) {
 
+        @com.fasterxml.jackson.annotation.JsonIgnore // validation helper, not a JSON field
         @AssertTrue(message = "A split rule must target exactly one wallet or beneficiary")
         public boolean isSingleDestination() {
             return (walletId == null) != (beneficiaryId == null);
         }
 
+        @com.fasterxml.jackson.annotation.JsonIgnore // validation helper, not a JSON field
         @AssertTrue(message = "Percentage is in basis points and cannot exceed 10000 (100%)")
         public boolean isPercentageInRange() {
             return type != SplitRuleType.PERCENTAGE || amount == null || amount <= 10_000;
