@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/notifications")

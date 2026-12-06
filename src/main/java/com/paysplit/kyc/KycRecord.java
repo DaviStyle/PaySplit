@@ -103,6 +103,7 @@ public class KycRecord {
     public String getIdHash() { return idHash; }
     public String getIdLast4() { return idLast4; }
     public KycStatus getStatus() { return status; }
+    public String getProviderReference() { return providerReference; }
     public String getProvider() { return provider; }
     public Instant getIdentityVerifiedAt() { return identityVerifiedAt; }
     public Instant getLivenessVerifiedAt() { return livenessVerifiedAt; }

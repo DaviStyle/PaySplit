@@ -56,7 +56,7 @@ public class BeneficiaryService {
                     req.accountNumber(), req.bankCode(), user.getCurrency());
         } catch (Exception e) {
             log.warn("Recipient registration failed: {}", e.getClass().getSimpleName());
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "BENEFICIARY_INVALID",
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "BENEFICIARY_INVALID",
                     "We could not validate this bank account. Check the bank and account number.");
         }
         Beneficiary b = repository.save(new Beneficiary(userId, req.name().trim(), req.category(), req.bankName().trim(),
