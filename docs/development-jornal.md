@@ -679,3 +679,14 @@ After the fixes: every status code returned is documented, no response has undoc
 - First start failed with a wrong database password (ERR-015). Fixed by resetting the Neon password.
 - The second deploy is **Live**: Flyway created the schema in Neon on the first start, and the admin account was seeded.
 - KYC currently runs with `KYC_PROVIDER=sandbox` until the Dojah sandbox keys are added.
+
+## 09:20 · Live API checked end to end
+- Fixed `PUBLIC_BASE_URL` on Render (it held a placeholder), so Swagger's server box now shows the Render URL.
+- Logged in as admin on the live API and called `GET /api/v1/admin/ledger/trial-balance`: 200, empty (no money has moved yet).
+- Security headers confirmed on the live response: HSTS, CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`.
+- Set the Paystack test webhook URL to `https://paysplit-api-cmat.onrender.com/api/v1/webhooks/paystack`.
+
+## 09:36 · Dojah keys blocked: KYC stays on the sandbox adapter
+- Dojah's sign-up rejects Gmail ("Please use a work email"), so no sandbox keys before the deadline (ERR-016).
+- The live deploy keeps `KYC_PROVIDER=sandbox`. The Dojah adapter is in the code and switches on with env vars only.
+- README, the requirements checklist and the deploy guide now state this plainly.

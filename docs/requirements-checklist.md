@@ -8,7 +8,7 @@ Each requirement from the brief is listed with where it is implemented and how i
 |---|---|---|
 | Sign up, sign in, sessions, password reset | `auth/`: register → 6-digit email code → login (JWT access token + rotating refresh token) → logout; forgot/reset password | `PaySplitFlowTest`, smoke test steps 1–3, Postman 1–5 |
 | Every protected endpoint authorized | Spring Security: all routes need a token except auth/webhooks/docs; admin routes need `ROLE_ADMIN`; every query is scoped to the token's user id | `usersCannotSeeEachOthersData` (404 / 401 / 403) |
-| KYC via the region's provider (NIN/BVN + liveness) | Dojah sandbox: `GET /api/v1/kyc/nin` or `/bvn/full` lookup, then selfie match `POST /api/v1/kyc/{nin\|bvn}/verify` | KYC steps in smoke test and Postman |
+| KYC via the region's provider (NIN/BVN + liveness) | Dojah sandbox adapter (live deploy currently uses the sandbox adapter, see notes below): `GET /api/v1/kyc/nin` or `/bvn/full` lookup, then selfie match `POST /api/v1/kyc/{nin\|bvn}/verify` | KYC steps in smoke test and Postman |
 | Disbursement blocked until verified | `EligibilityService.requireVerified` guards rule activation, splits, withdrawals, payouts | `unverifiedEmailCannotLogIn_andUnverifiedKycCannotActivateRules` |
 | Tiered limits for unverified users | Tier UNVERIFIED/VERIFIED with single and daily transfer limits (`paysplit.limits.*`) | code review: `SplitExecutionService` marks over-limit transfers `LIMIT_EXCEEDED` (no automated test yet) |
 | Dedicated collection account receives salary | Paystack dedicated virtual account per verified user, opened automatically after KYC (with a retry job) | smoke test step 6 (`ACTIVE`) |
@@ -42,6 +42,7 @@ Each requirement from the brief is listed with where it is implemented and how i
 | Tool-choice writeup | `docs/tool-choice.md` |
 
 ## Notes on "real integrations, not mocked"
-- **Payments (Paystack test mode)** and **KYC (Dojah sandbox)** call the real sandbox APIs in the deployed app (`PAYMENTS_PROVIDER=paystack`, `KYC_PROVIDER=dojah`).
-- The `sandbox` adapters exist only for automated tests and offline development, and are selected only by environment variable.
+- **Payments (Paystack test mode)** calls the real Paystack sandbox in the deployed app (`PAYMENTS_PROVIDER=paystack`).
+- **KYC (Dojah sandbox):** the real Dojah adapter is built (`kyc/provider/DojahVerificationProvider.java`: NIN/BVN lookup plus selfie match) and is switched on with `KYC_PROVIDER=dojah` plus `DOJAH_APP_ID` and `DOJAH_SECRET_KEY`. Dojah's sign-up only accepts a business email address, so sandbox keys could not be obtained in time. **The live deploy therefore runs `KYC_PROVIDER=sandbox`**, the clearly labelled sandbox adapter. Switching to Dojah needs no code change, only the three environment variables and a redeploy (see `error.txt` ERR-016).
+- The `sandbox` adapters exist for automated tests, offline development and the case above, and are selected only by environment variable.
 - **Authentication** is implemented in the API itself (industry-standard JWT + BCrypt + email verification). Its email step uses a real provider (Resend) when `EMAIL_PROVIDER=resend`.

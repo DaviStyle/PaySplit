@@ -619,6 +619,42 @@ The redeploy logs showed Flyway migrating the schema to v1 and v2, then "Admin a
 
 ---
 
+## ERR-016 — Could not get Dojah sandbox keys: sign-up rejects Gmail ("Please use a work email")
+
+### Date and Time
+December 6, 2026, 09:36 WAT
+
+### Component
+KYC provider setup (Dojah)
+
+### What Failed?
+Creating a Dojah account to get sandbox keys (`DOJAH_APP_ID`, `DOJAH_SECRET_KEY`) for the live deploy.
+
+### Error Message
+Dojah sign-up form, Work email field: "Please use a work email."
+
+### Investigation
+- The form rejects free email providers such as Gmail.
+- No business email address was available before the 12:00 WAT deadline.
+
+### Root Cause
+Dojah only onboards businesses, so it requires a company email to issue sandbox keys. This is a provider onboarding rule, not a code problem.
+
+### Solution
+- Kept `KYC_PROVIDER=sandbox` on the live deploy, using the clearly labelled sandbox adapter.
+- The real adapter (`kyc/provider/DojahVerificationProvider.java`) stays in the code. It is loaded only when `KYC_PROVIDER=dojah` (`@ConditionalOnProperty`), so switching needs no code change: set the three env vars on Render and redeploy.
+- Updated the README (Known limits), `docs/requirements-checklist.md` and the deploy guide so the docs say exactly what the live deploy uses.
+
+### Verification
+- The live deploy starts and serves KYC requests with the sandbox adapter.
+- Payments still use the real Paystack test mode.
+
+### Lessons Learned
+- Check a provider's onboarding rules (business email, documents, approval time) on day one, not on deploy day.
+- Ports and adapters paid off: a blocked provider costs one env var, not a rewrite.
+
+---
+
 ## VERIFIED — Automated test suite
 
 ### Date and Time
