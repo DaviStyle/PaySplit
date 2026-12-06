@@ -690,3 +690,9 @@ After the fixes: every status code returned is documented, no response has undoc
 - Dojah's sign-up rejects Gmail ("Please use a work email"), so no sandbox keys before the deadline (ERR-016).
 - The live deploy keeps `KYC_PROVIDER=sandbox`. The Dojah adapter is in the code and switches on with env vars only.
 - README, the requirements checklist and the deploy guide now state this plainly.
+
+## 10:21 · Live rehearsal before recording the demo
+- Auth on the live API: register → code from Render logs → verify → login, all as expected. (A first Postman Runner run failed after Register because the code had not been filled in yet; one request at a time is the right way.)
+- KYC: liveness was refused with `KYC_IDENTITY_FIRST` because the name-match check rejected the sandbox's fixed "Test User" identity (ERR-017). Fixed by matching the profile name; `KYC_REQUIRE_NAME_MATCH=false` set for the sandbox demo.
+- Salary account: Paystack answered "Dedicated NUBAN is not available for your business" (ERR-018). The demo switches to `PAYMENTS_PROVIDER=sandbox`; the docs now say so.
+
