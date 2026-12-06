@@ -545,6 +545,41 @@ Generated docs can still be wrong. Test the docs against the running API, the sa
 
 ---
 
+## ERR-014 — VS Code showed 358 errors after merging, while Maven built and tested fine
+
+### Date and Time
+December 6, 2026, 07:10 WAT
+
+### Component
+Local development environment (VS Code Java extension)
+
+### What Failed?
+After `git pull`, VS Code's Problems panel showed 358 errors ("Duplicate method", "Syntax error"), but `mvnw test` compiled all 140 files and passed 20/20 tests.
+
+### Investigation
+- Maven reads the files on disk, so the files were correct.
+- The open editor tabs included files that the merge had deleted (shown crossed out).
+- The Java language server was mixing its cached copies of the old files with the new ones.
+- The status bar showed `main*`: an open tab had been saved, writing the stale version back over a merged file.
+
+### Root Cause
+Stale editor buffers and a stale Java language server index after a large merge.
+
+### Solution
+1. Close all tabs without saving.
+2. `git restore .` puts the tracked files back to the merged version.
+3. Run **Java: Clean Java Language Server Workspace** (View → Command Palette, or F1).
+
+Also removed the real warnings this exposed: unused imports, the deprecated `HttpStatus.UNPROCESSABLE_ENTITY` (now `UNPROCESSABLE_CONTENT`, still 422), an unused field and an unused variable.
+
+### Verification
+`git status` shows a clean tree, and VS Code reports 0 errors. `mvn test`: 20/20.
+
+### Lessons Learned
+When the IDE and the build disagree, trust the build first, then reset the IDE's cache. Never save an editor tab for a file that a merge deleted or changed.
+
+---
+
 ## VERIFIED — Automated test suite
 
 ### Date and Time

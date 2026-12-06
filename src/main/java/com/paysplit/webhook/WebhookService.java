@@ -71,7 +71,10 @@ public class WebhookService {
                 virtualAccountService.onProviderEvent(f);
                 yield Outcome.PROCESSED;
             }
-            case ProviderEvent.Ignored i -> Outcome.IGNORED;
+            case ProviderEvent.Ignored ignored -> {
+                log.debug("Provider event {} ignored", ignored.type());
+                yield Outcome.IGNORED;
+            }
         };
         record.setStatus(outcome.name());
         return outcome;

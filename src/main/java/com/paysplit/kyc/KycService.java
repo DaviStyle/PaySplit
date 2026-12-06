@@ -5,7 +5,6 @@ import com.paysplit.common.ApiException;
 import com.paysplit.config.PaySplitProperties;
 import com.paysplit.kyc.KycDtos.*;
 import com.paysplit.kyc.provider.VerificationProvider;
-import com.paysplit.kyc.provider.VerificationProvider.Outcome;
 import com.paysplit.kyc.provider.VerificationProviderRouter;
 import com.paysplit.notification.NotificationService;
 import com.paysplit.notification.NotificationType;

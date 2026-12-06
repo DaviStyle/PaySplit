@@ -23,7 +23,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -42,11 +41,10 @@ public class TransactionController {
     private final LedgerService ledger;
     private final DocumentRenderer renderer;
     private final AuditService audit;
-    private final Clock clock;
 
     public TransactionController(TransactionRepository repository, UserRepository users, WalletRepository wallets,
                                  LedgerAccounts accounts, LedgerService ledger, DocumentRenderer renderer,
-                                 AuditService audit, Clock clock) {
+                                 AuditService audit) {
         this.repository = repository;
         this.users = users;
         this.wallets = wallets;
@@ -54,7 +52,6 @@ public class TransactionController {
         this.ledger = ledger;
         this.renderer = renderer;
         this.audit = audit;
-        this.clock = clock;
     }
 
     @GetMapping("/transactions")
