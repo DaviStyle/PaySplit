@@ -294,3 +294,266 @@ The API correctly rejects over-allocation with HTTP 400 instead of HTTP 500.
 
 ### Future Improvement
 Implement a global exception handler using @RestControllerAdvice to return consistent and descriptive API error responses.
+
+---
+
+# Phase 2 — Completing the backend (December 6, 2026)
+
+Times are Africa/Lagos (WAT, UTC+1). Each entry: when, what failed, the exact error, how it was investigated,
+the root cause, the fix, and how the fix was verified. All fixes are in the commit "Complete PaySplit backend"
+on branch `feature/complete-backend`.
+
+## ERR-005 — Paystack secret key committed in application.properties
+
+### Date and Time
+December 6, 2026, 05:40 WAT (found during code review)
+
+### Component
+Configuration / Security
+
+### What Failed?
+A live-looking Paystack test secret key (`sk_test_...`) was written directly in `application.properties`, which is committed to git. Anyone who can read the repository could use the key.
+
+### Investigation
+Searched the repository for `sk_test`, `secret`, `password`. Found the key in `application.properties` and in git history.
+
+### Root Cause
+Secrets were placed in a committed config file instead of environment variables.
+
+### Solution
+- Every secret is now read from an environment variable with no default (`PAYSTACK_SECRET_KEY`, `DOJAH_SECRET_KEY`, `JWT_SECRET`, `DATA_ENCRYPTION_KEY`, `DB_PASSWORD`, `RESEND_API_KEY`).
+- `.env.example` lists the variable names with no values.
+- The key must be **rolled** in the Paystack dashboard, because removing it from the file does not remove it from git history.
+
+### Verification
+`grep -rn "sk_test\|sk_live" src/` returns nothing.
+
+### Lessons Learned
+Secrets never go in a file that git tracks. Roll any key that was ever committed.
+
+---
+
+## ERR-006 — JDK 24/25 not available in the build environment
+
+### Date and Time
+December 6, 2026, 06:05 WAT
+
+### Component
+Build / Docker
+
+### What Failed?
+Downloading a JDK 24/25 (Adoptium) failed: `CONNECT tunnel failed, response 403`. The Dockerfile used `eclipse-temurin-24`.
+
+### Root Cause
+The build machine only had JDK 21 and could not download others. JDK 24 is also a short-term (non-LTS) release.
+
+### Solution
+Moved the project to **Java 21 (LTS)** in `pom.xml` and the Dockerfile (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre`). Nothing in the code needs a newer Java.
+
+### Verification
+`mvn test` and the Docker build both run on Java 21.
+
+### Lessons Learned
+Prefer an LTS Java for anything deployed; it is what free hosts and base images support best.
+
+---
+
+## ERR-007 — Compilation failure after replacing the ledger
+
+### Date and Time
+December 6, 2026, 06:32 WAT
+
+### Component
+Ledger
+
+### What Failed?
+`mvn compile` failed: `LedgerPostingService` could not find `dto` classes and `LedgerAccountCode`.
+
+### Investigation
+The compiler error pointed at the old service, which still referenced classes deleted when the ledger was rebuilt as a double-entry ledger.
+
+### Root Cause
+The old single-entry `LedgerPostingService` was left behind after its helper classes were removed.
+
+### Solution
+Removed `LedgerPostingService`; every money movement now goes through `LedgerService.post(...)` (double-entry, balanced, idempotent).
+
+### Verification
+`mvn compile` succeeds with no errors.
+
+---
+
+## ERR-008 — Statement download returned 400 INVALID_RANGE in the smoke test
+
+### Date and Time
+December 6, 2026, 06:34 WAT
+
+### Component
+Statements / smoke test script
+
+### What Failed?
+`GET /api/v1/statements?from=2020-01-01&to=2030-12-31` returned `400 INVALID_RANGE`.
+
+### Investigation
+Read the controller: statements are limited to one year per request so a single call cannot load a user's whole history.
+
+### Root Cause
+The test script asked for ten years. The API was correct; the test was wrong.
+
+### Solution
+The smoke test now asks for the current calendar year.
+
+### Verification
+Step 14 of `scripts/smoke-test.sh` returns a CSV.
+
+---
+
+## ERR-009 — Second smoke run failed KYC with 409 KYC_ID_IN_USE
+
+### Date and Time
+December 6, 2026, 06:34 WAT
+
+### Component
+KYC / smoke test script
+
+### What Failed?
+`POST /api/v1/kyc/identity` returned `409 KYC_ID_IN_USE` on the second run of the smoke test.
+
+### Investigation
+The script used the same NIN (`70123456789`) for every run, i.e. for a new user each time.
+
+### Root Cause
+Expected behaviour: one identity can only be verified on one PaySplit account (fraud protection). We compare an HMAC of the NIN, never the NIN itself.
+
+### Solution
+The smoke test generates a fresh NIN per run.
+
+### Verification
+Repeated smoke runs pass; the protection stays on.
+
+### Lessons Learned
+A failing test is sometimes the security working. Check that before "fixing" the code.
+
+---
+
+## ERR-010 — Statement download returned 500 "cannot execute INSERT in a read-only transaction"
+
+### Date and Time
+December 6, 2026, 06:35 WAT
+
+### Component
+Statements, data export, audit log
+
+### What Failed?
+`GET /api/v1/statements` returned `500`.
+
+### Error Message
+`ERROR: cannot execute INSERT in a read-only transaction`
+
+### Investigation
+The stack trace pointed at `AuditService.record(...)` called from `TransactionController.statement`, which was annotated `@Transactional(readOnly = true)`. PostgreSQL enforces read-only transactions, so the audit insert was refused. `ProfileController.export` had the same pattern.
+
+### Root Cause
+Downloading a statement is a read for the user, but we also write an audit entry ("who downloaded what"), so the transaction is not read-only.
+
+### Solution
+Both endpoints use a normal read-write `@Transactional`.
+
+### Verification
+Smoke steps 14 and 15 return CSV and PDF.
+
+### Lessons Learned
+H2 and MySQL are more forgiving than PostgreSQL here. Test against the real database engine.
+
+---
+
+## ERR-011 — Salary account stuck at NOT_PROVISIONED after an app restart
+
+### Date and Time
+December 6, 2026, 06:36 WAT
+
+### Component
+Virtual accounts (sandbox adapter)
+
+### What Failed?
+After restarting the app, new users passed KYC but `GET /api/v1/salary-account` stayed `NOT_PROVISIONED`, so the test pay-in failed.
+
+### Error Message
+`duplicate key value violates unique constraint "uk_va_account"`
+
+### Investigation
+The app log showed the unique-key error when saving the new virtual account. The sandbox adapter numbered accounts from an in-memory counter that restarts at 1 with the app, so it handed out numbers already saved in the database before the restart.
+
+### Root Cause
+State that must be unique was kept only in memory.
+
+### Solution
+1. The sandbox account number is derived from the user id (`99` + 8-digit id), so it is unique and the same after a restart.
+2. A scheduled job (`VirtualAccountService.retryMissing`, every 30 min) retries provisioning for any verified user without an active salary account, so a provider failure heals itself.
+
+### Verification
+Restarted the app and re-ran the smoke test: all 17 steps passed (salary account ACTIVE, split COMPLETED, trial balance balanced).
+
+---
+
+## ERR-012 — Sandbox profile file was ignored by git
+
+### Date and Time
+December 6, 2026, 07:05 WAT
+
+### Component
+Configuration
+
+### What Failed?
+`application-local.properties` (sandbox providers, used to run the app with no keys) matched the `.gitignore` rule for local secret files, so it would never reach the repository and a reviewer could not run the app.
+
+### Solution
+Renamed the profile to `sandbox` (`application-sandbox.properties`). It holds no real secrets, only development values. Run with `SPRING_PROFILES_ACTIVE=sandbox`.
+
+### Verification
+`git check-ignore src/main/resources/application-sandbox.properties` prints nothing (the file is tracked).
+
+---
+
+## ERR-013 — API documentation did not match the API (401 body, missing error docs, untyped responses)
+
+### Date and Time
+December 6, 2026, 07:45 WAT
+
+### Component
+OpenAPI / Security
+
+### What Failed?
+An automated check (`scripts/check-api-docs.py`) that calls all 59 documented operations found:
+1. `GET /api/v1/wallets` with no token returned `401` with an **empty body**, although the API description promises the `ErrorResponse` JSON shape.
+2. Swagger documented only success responses; no 400/401/403/404/409/422/429 errors.
+3. Six endpoints returned `Map` objects, so Swagger showed no response fields.
+
+### Investigation
+Compared each live response's status and JSON keys against the spec from `/v3/api-docs`. The empty 401 comes from Spring Security's default entry point, which runs before our `GlobalExceptionHandler`.
+
+### Solution
+- A custom authentication entry point and access-denied handler in `SecurityConfig` write the same `ErrorResponse` JSON.
+- An `OpenApiCustomizer` adds the `ErrorResponse` schema and the right error statuses to each operation.
+- The Map responses were replaced with records (`DataExport`, `TestPayinResult`, `UnreadCount`, `TrialBalance`, `ReconciliationRun`, `WebhookAck`).
+
+### Verification
+Re-ran the check: 59 of 59 operations called, every returned status is documented, and no response has undocumented fields. `mvn test`: 20/20 pass.
+
+### Lessons Learned
+Generated docs can still be wrong. Test the docs against the running API, the same way the code is tested.
+
+---
+
+## VERIFIED — Automated test suite
+
+### Date and Time
+December 6, 2026, 07:00 WAT
+
+### Result
+20 tests, 0 failures, on H2 (PostgreSQL mode) **and** on a real PostgreSQL 16 database:
+- `AllocationEngineTest` (10): the brief's example, rounding down, priority, ties, tiny/huge salaries, over-100% rules.
+- `PaySplitFlowTest` (9): full salary → split → payout flow; duplicate webhook credited once; forged signature 401; tampered webhook amount rejected; 8 concurrent "run now" calls produce exactly one split; failed transfer and bank reversal return the money; users cannot see each other's data; unverified users are blocked; ledger rejects unbalanced or conflicting entries; wallets cannot go negative.
+- `PaysplitApplicationTests` (1): the app starts and all migrations apply.
+
+Also checked by hand: `UPDATE journal_lines ...` on PostgreSQL fails with `journal_lines is append-only` (ledger is immutable).
