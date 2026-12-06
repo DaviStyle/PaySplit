@@ -658,3 +658,9 @@ After the fixes: every status code returned is documented, no response has undoc
 - Added `docs/tool-choice.md`, `docs/architecture/system-design.md` and `docs/setup/deploy-neon-render.md`.
 - Added the Postman collection, the `openapi.json` export, `.env.example`, `render.yaml`, and a Java 21 Dockerfile (non-root).
 - Removed the obsolete MySQL setup guide.
+
+## 07:10 · Postman collection run with Newman: 33/33 pass
+- Added a status-code check to every request in the collection.
+- Ran the whole collection with Newman against the live API (real Postgres, sandbox providers): 33 requests, 33 assertions, 0 failures, average 39 ms.
+- The results table is in `docs/api/postman-testing.md`.
+- Also fixed the liveness request's example selfie (a placeholder text would not be valid base64) and renamed the admin pay-in request to say it is labelled `ADMIN_TEST`.

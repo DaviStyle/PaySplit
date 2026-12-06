@@ -34,7 +34,18 @@
               "mode": "raw",
               "raw": "{\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Obi\",\n  \"email\": \"{{email}}\",\n  \"password\": \"Str0ng!Pass\",\n  \"confirmPassword\": \"Str0ng!Pass\"\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Verify email (code from email / log)",
@@ -62,7 +73,18 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"{{emailCode}}\"\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login",
@@ -97,6 +119,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
                   "pm.collectionVariables.set('token', pm.response.json().accessToken);",
                   "pm.collectionVariables.set('refreshToken', pm.response.json().refreshToken);"
                 ]
@@ -137,6 +160,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
                   "pm.collectionVariables.set('token', pm.response.json().accessToken);",
                   "pm.collectionVariables.set('refreshToken', pm.response.json().refreshToken);"
                 ]
@@ -170,7 +194,18 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{email}}\"\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Admin login",
@@ -205,6 +240,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
                   "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"
                 ]
               }
@@ -248,6 +284,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
                   "pm.collectionVariables.set('userId', pm.response.json().id);"
                 ]
               }
@@ -283,7 +320,18 @@
               "mode": "raw",
               "raw": "{\n  \"country\": \"NG\",\n  \"phone\": \"08012345678\",\n  \"salaryDay\": 25,\n  \"expectedSalaryAmount\": 60000000\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "KYC: verify NIN",
@@ -315,7 +363,18 @@
               "mode": "raw",
               "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"{{nin}}\"\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "KYC: liveness selfie",
@@ -345,9 +404,21 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idNumber\": \"{{nin}}\",\n  \"selfieImage\": \"<base64 jpeg>\"\n}"
+              "raw": "{\n  \"idNumber\": \"{{nin}}\",\n  \"selfieImage\": \"aGVsbG8=\"\n}"
+            },
+            "description": "With the real Dojah provider, put a base64 JPEG selfie in selfieImage. The sandbox accepts any value."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
             }
-          }
+          ]
         },
         {
           "name": "KYC status",
@@ -374,7 +445,18 @@
                 "kyc"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Salary account (dedicated virtual account)",
@@ -401,7 +483,18 @@
                 "salary-account"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -444,6 +537,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('walletId', pm.response.json().id);"
                 ]
               }
@@ -475,7 +569,18 @@
                 "wallets"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Banks",
@@ -503,7 +608,18 @@
                 "banks"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create beneficiary",
@@ -541,6 +657,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('beneficiaryId', pm.response.json().id);"
                 ]
               }
@@ -576,7 +693,18 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Save\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 2000,\n  \"walletId\": \"{{walletId}}\",\n  \"priority\": 1,\n  \"activate\": true\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Rule: fixed to beneficiary",
@@ -607,7 +735,18 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Mum\",\n  \"type\": \"FIXED\",\n  \"amount\": 10000000,\n  \"beneficiaryId\": \"{{beneficiaryId}}\",\n  \"priority\": 2,\n  \"activate\": true\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Preview split",
@@ -641,7 +780,18 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -649,7 +799,7 @@
       "name": "4. Money movement",
       "item": [
         {
-          "name": "Admin: simulate salary pay-in (sandbox only)",
+          "name": "Admin: test salary pay-in (labelled ADMIN_TEST)",
           "request": {
             "method": "POST",
             "header": [
@@ -680,7 +830,18 @@
               "mode": "raw",
               "raw": "{\n  \"amount\": 60000000\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Run split now",
@@ -708,7 +869,18 @@
                 "run-now"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Split history",
@@ -735,7 +907,18 @@
                 "splits"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Payouts",
@@ -762,7 +945,18 @@
                 "payouts"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Withdraw wallet to salary",
@@ -799,7 +993,18 @@
               "mode": "raw",
               "raw": "{\n  \"amount\": 100000\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Dashboard",
@@ -826,7 +1031,18 @@
                 "dashboard"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -864,7 +1080,18 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Statement CSV",
@@ -905,7 +1132,18 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Statement PDF",
@@ -946,7 +1184,18 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Notifications",
@@ -973,7 +1222,18 @@
                 "notifications"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1006,7 +1266,18 @@
                 "users"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Ledger trial balance",
@@ -1035,7 +1306,18 @@
                 "trial-balance"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Run reconciliation",
@@ -1064,7 +1346,18 @@
                 "run"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Audit log",
@@ -1092,7 +1385,18 @@
                 "audit-logs"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
