@@ -1,0 +1,36 @@
+# Render Blueprint: New -> Blueprint -> pick this repo. Secrets marked sync:false are typed in the dashboard.
+services:
+  - type: web
+    name: paysplit-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PAYMENTS_PROVIDER
+        value: paystack
+      - key: KYC_PROVIDER
+        value: dojah
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: DOJAH_APP_ID
+        sync: false
+      - key: DOJAH_SECRET_KEY
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: log
+      - key: PUBLIC_BASE_URL
+        sync: false
