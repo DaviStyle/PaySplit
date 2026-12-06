@@ -580,6 +580,45 @@ When the IDE and the build disagree, trust the build first, then reset the IDE's
 
 ---
 
+## ERR-015 — First Render deploy crashed: "password authentication failed for user 'neondb_owner'"
+
+### Date and Time
+December 6, 2026, 08:32 WAT
+
+### Component
+Deployment (Render + Neon)
+
+### What Failed?
+The Docker build succeeded, but the app stopped on startup and Render restarted it in a loop.
+
+### Error Message
+`BeanCreationException: Error creating bean with name 'entityManagerFactory' ... 'flyway' ... Could not get Connection for extracting meta-data`
+Root of the chain: `org.postgresql.util.PSQLException: ERROR: password authentication failed for user 'neondb_owner'`
+
+### Investigation
+Read the "Caused by" chain from the bottom up.
+- The last cause was the real one: Neon rejected the password.
+- Everything above it was a consequence: no connection, so Flyway could not start, so JPA could not start, so the application failed.
+- The host and username were correct, because the request reached Neon and Neon answered.
+
+### Root Cause
+The `DB_PASSWORD` value on Render was not the real Neon password. It came from a copy of the connection string that had been edited before being shared.
+
+### Solution
+- Reset the `neondb_owner` password in Neon: Branch production → Connect → Reset password.
+- Pasted the new value into `DB_PASSWORD` in Render → Environment and saved, which redeploys automatically.
+- Resetting also made sure the database password had never been shared anywhere.
+
+### Verification
+The redeploy logs showed Flyway migrating the schema to v1 and v2, then "Admin account created" and "Started PaysplitApplication". Render shows the service as **Live**.
+
+### Lessons Learned
+- In a Java stack trace, the last "Caused by" is the real problem.
+- Copy credentials straight from the provider into the host's secret settings; never through chat or edited copies.
+- Use Neon's direct (non-pooler) host for apps that use Flyway and row locks.
+
+---
+
 ## VERIFIED — Automated test suite
 
 ### Date and Time
