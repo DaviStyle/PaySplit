@@ -42,7 +42,7 @@ Each requirement from the brief is listed with where it is implemented and how i
 | Tool-choice writeup | `docs/tool-choice.md` |
 
 ## Notes on "real integrations, not mocked"
-- **Payments (Paystack test mode)** calls the real Paystack sandbox in the deployed app (`PAYMENTS_PROVIDER=paystack`).
+- **Payments (Paystack test mode):** the Paystack adapter (`paystack/PaystackPaymentProvider.java`) was run against the real Paystack test API from the live deploy. Paystack returned `"Dedicated NUBAN is not available for your business"`: the dedicated-account feature is only enabled for registered businesses Paystack has approved, which was not possible before the deadline. **The live demo therefore runs `PAYMENTS_PROVIDER=sandbox`.** Switching back is one env var (see `error.txt` ERR-018).
 - **KYC (Dojah sandbox):** the real Dojah adapter is built (`kyc/provider/DojahVerificationProvider.java`: NIN/BVN lookup plus selfie match) and is switched on with `KYC_PROVIDER=dojah` plus `DOJAH_APP_ID` and `DOJAH_SECRET_KEY`. Dojah's sign-up only accepts a business email address, so sandbox keys could not be obtained in time. **The live deploy therefore runs `KYC_PROVIDER=sandbox`**, the clearly labelled sandbox adapter. Switching to Dojah needs no code change, only the three environment variables and a redeploy (see `error.txt` ERR-016).
 - The `sandbox` adapters exist for automated tests, offline development and the case above, and are selected only by environment variable.
 - **Authentication** is implemented in the API itself (industry-standard JWT + BCrypt + email verification). Its email step uses a real provider (Resend) when `EMAIL_PROVIDER=resend`.

@@ -38,9 +38,10 @@ No openssl? Run `[Convert]::ToBase64String((1..32|%{Get-Random -Max 256}))` in P
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | from Neon |
 | `JWT_SECRET`, `DATA_ENCRYPTION_KEY` | from step 2 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your admin login (8+ characters, with upper, lower, digit and symbol) |
-| `PAYMENTS_PROVIDER` | `paystack` (or `sandbox` for a demo with no Paystack) |
+| `PAYMENTS_PROVIDER` | `paystack` (or `sandbox` for a demo with no Paystack). Paystack dedicated accounts only work once Paystack has enabled Dedicated NUBAN for your business; until then the salary account shows `FAILED` with "Dedicated NUBAN is not available for your business" |
 | `PAYSTACK_SECRET_KEY` | your **new** `sk_test_...` key (roll the old one first) |
 | `KYC_PROVIDER` | `dojah` (or `sandbox`) |
+| `KYC_REQUIRE_NAME_MATCH` | `true` by default. Set `false` with `KYC_PROVIDER=sandbox`, because the sandbox always returns the name "Test User" |
 | `DOJAH_APP_ID`, `DOJAH_SECRET_KEY` | from the Dojah dashboard (sandbox keys). Dojah's sign-up only accepts a business email; without one, use `KYC_PROVIDER=sandbox` |
 | `EMAIL_PROVIDER` | `resend` plus `RESEND_API_KEY` (free at resend.com; recommended so emails are really sent). Without your own domain, Resend only delivers to the email you signed up with, so register in the demo with that email. `log` prints emails to Render's Logs instead |
 | `PUBLIC_BASE_URL` | `https://<your-service>.onrender.com` |

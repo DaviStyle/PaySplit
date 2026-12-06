@@ -93,6 +93,7 @@ See [`docs/setup/deploy-neon-render.md`](docs/setup/deploy-neon-render.md). In s
 
 - Render's free tier sleeps after 15 minutes idle. Schedulers only run while it is awake, and the first request after a sleep takes about 30 to 50 seconds. A paid instance or an uptime pinger fixes this.
 - The rate limiter is in-memory, which is fine for one instance. Use Redis when running several.
-- **KYC on the live deploy uses the sandbox adapter** (`KYC_PROVIDER=sandbox`). The real Dojah adapter is built and switches on with `KYC_PROVIDER=dojah` plus Dojah sandbox keys, but Dojah's sign-up requires a business email, so keys could not be obtained before the deadline. Payments on the live deploy use the real Paystack test mode.
+- **KYC on the live deploy uses the sandbox adapter** (`KYC_PROVIDER=sandbox`). The real Dojah adapter is built and switches on with `KYC_PROVIDER=dojah` plus Dojah sandbox keys, but Dojah's sign-up requires a business email, so keys could not be obtained before the deadline.
+- **Payments on the live deploy use the sandbox adapter** (`PAYMENTS_PROVIDER=sandbox`). The Paystack adapter is built and was tested live against Paystack test mode: Paystack answered `"Dedicated NUBAN is not available for your business"`, because dedicated accounts are only enabled for registered businesses that Paystack has approved. Switching back is one env var (`PAYMENTS_PROVIDER=paystack`) once the feature is enabled. See `error.txt` ERR-018.
 - Dojah's sandbox returns fixed test identities. The real name match is configurable (`paysplit.kyc.require-name-match`).
-- In test mode, Paystack only provisions dedicated accounts on its `test-bank`.
+- In test mode, Paystack only provisions dedicated accounts on its `test-bank`, and only once Paystack has enabled the Dedicated NUBAN feature for the business.

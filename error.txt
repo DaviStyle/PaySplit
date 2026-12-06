@@ -655,6 +655,78 @@ Dojah only onboards businesses, so it requires a company email to issue sandbox 
 
 ---
 
+## ERR-017 — Live KYC: liveness refused with 422 KYC_IDENTITY_FIRST after the NIN step "succeeded"
+
+### Date and Time
+December 6, 2026, 10:16 WAT
+
+### Component
+KYC (live deploy, sandbox adapter)
+
+### What Failed?
+During the live rehearsal, `POST /api/v1/kyc/identity` returned 200, but the next call, `POST /api/v1/kyc/liveness`, returned 422.
+
+### Error Message
+`{"status":422,"code":"KYC_IDENTITY_FIRST","message":"Verify your BVN or NIN before the selfie check"}`
+
+### Investigation
+- `KycService.submitLiveness()` throws this when `identityVerifiedAt` is empty, so the NIN step had not really verified the ID.
+- `KycService.submitIdentity()` only marks the ID verified if the name on the ID matches the profile name, when `paysplit.kyc.require-name-match` is true.
+- The live server has no profile, so `KYC_REQUIRE_NAME_MATCH` defaults to `true`. (The local `sandbox` profile sets it to `false`.)
+- The sandbox adapter always returns the name "Test User". The test account was "Ada Obi". The NIN step had answered 200 with status `ACTION_REQUIRED` and "The name on your NIN does not match your profile name".
+
+### Root Cause
+Not a code bug. The name-match safety check worked as designed, but a fixed sandbox identity can never match a real profile name.
+
+### Solution
+- Immediate: changed the profile name to "Test User" with `PATCH /api/v1/me`, then repeated the NIN step: `IN_PROGRESS`, then liveness: `APPROVED`.
+- For the demo: set `KYC_REQUIRE_NAME_MATCH=false` on Render while `KYC_PROVIDER=sandbox`. Documented in the deploy guide.
+
+### Verification
+After the name change, KYC reached `APPROVED`: the app then asked Paystack to open the salary account, which only happens after approval (see ERR-018).
+
+### Lessons Learned
+- A 200 response can still carry a "not done" status. Read the `status` field, not just the HTTP code.
+- Rehearse the whole flow on the live deploy before recording: the local profile had hidden this setting.
+
+---
+
+## ERR-018 — Live salary account FAILED: "Dedicated NUBAN is not available for your business"
+
+### Date and Time
+December 6, 2026, 10:21 WAT
+
+### Component
+Payments (Paystack test mode, live deploy)
+
+### What Failed?
+After KYC approval, `GET /api/v1/salary-account` returned 200 with status `FAILED`.
+
+### Error Message
+`{"status":"FAILED","message":"Dedicated NUBAN is not available for your business", ...}`
+
+### Investigation
+- The message is Paystack's own answer to `POST /dedicated_account` (`PaystackPaymentProvider.java` line 84), stored as the failure reason. So the real Paystack call happened and was handled correctly.
+- Paystack enables Dedicated NUBAN only for registered businesses it has approved, even in test mode. The account used is a personal test account.
+- The admin test pay-in needs an `ACTIVE` salary account, so the salary → split → payout flow could not run on the live deploy.
+
+### Root Cause
+A Paystack account feature (business approval), not a code bug.
+
+### Solution
+- Live demo switched to `PAYMENTS_PROVIDER=sandbox` (one env var, redeploy). The self-healing job `VirtualAccountService.retryMissing()` re-provisions failed salary accounts a minute after start.
+- The Paystack adapter stays in the code. Switching back is `PAYMENTS_PROVIDER=paystack` once Paystack enables the feature.
+- README, requirements checklist and deploy guide updated to say exactly what the live deploy uses.
+
+### Verification
+The live `FAILED` response itself proves the Paystack integration path (call → error → stored reason → shown to the user) works end to end.
+
+### Lessons Learned
+- Check provider feature approvals (Dedicated NUBAN, transfers) on day one. They are business onboarding steps, not code.
+- Returning the provider's reason to the user made this a 1-minute diagnosis.
+
+---
+
 ## VERIFIED — Automated test suite
 
 ### Date and Time
