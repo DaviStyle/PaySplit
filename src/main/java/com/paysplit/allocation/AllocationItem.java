@@ -5,5 +5,8 @@ public record AllocationItem(
         String ruleName,
         String destinationType,
         Long destinationId,
-        Long allocatedAmount) {
+        int priority,
+        long requestedAmount,
+        long allocatedAmount,
+        AllocationOutcome outcome) {
 }
