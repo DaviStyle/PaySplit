@@ -19,6 +19,7 @@ public final class AuthDtos {
             @NotBlank @Pattern(regexp = PASSWORD_RULE, message = PASSWORD_MESSAGE) String password,
             @NotBlank String confirmPassword) {
 
+        @com.fasterxml.jackson.annotation.JsonIgnore // validation helper, not a JSON field
         @AssertTrue(message = "Passwords do not match")
         public boolean isPasswordConfirmed() {
             return password != null && password.equals(confirmPassword);

@@ -664,3 +664,10 @@ After the fixes: every status code returned is documented, no response has undoc
 - Ran the whole collection with Newman against the live API (real Postgres, sandbox providers): 33 requests, 33 assertions, 0 failures, average 39 ms.
 - The results table is in `docs/api/postman-testing.md`.
 - Also fixed the liveness request's example selfie (a placeholder text would not be valid base64) and renamed the admin pay-in request to say it is labelled `ADMIN_TEST`.
+
+## 07:35 · Readable API reference + requirements checklist
+- Added `docs/api/api-reference.md`: every one of the 59 endpoints with auth, parameters, request fields and rules, a working example body, response fields and errors. It is generated from the OpenAPI spec by `scripts/gen-api-reference.py`, so it can't drift from the code.
+- Fixed a spec inaccuracy found while generating it: validation helper methods (`singleDestination`, `percentageInRange`, `passwordConfirmed`, `phoneValidForCountry`) appeared as request fields in the spec. They are now hidden from JSON (`@JsonIgnore`), and the validation itself still works (checked: mismatched passwords → 400 with `fieldErrors.passwordConfirmed`).
+- Every example body in the reference was checked against its schema: no unknown fields, no missing required fields.
+- Added `docs/requirements-checklist.md`, which maps each line of the role brief to the code and to the test that proves it.
+- Docs check re-run: 59/59 endpoints match. Tests: 20/20.

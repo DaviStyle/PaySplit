@@ -3,7 +3,9 @@
 PaySplit gives each verified user a dedicated salary account (a Paystack dedicated virtual account). When salary lands, PaySplit splits it automatically according to the user's rules: a percentage or a fixed amount, to an internal savings wallet or to a bank beneficiary. Every kobo is tracked in a double-entry ledger.
 
 - **Live API:** `https://<your-render-service>.onrender.com`. Swagger UI is at `/swagger-ui.html` and the OpenAPI JSON at `/v3/api-docs`.
+- **API reference (readable, every endpoint):** [`docs/api/api-reference.md`](docs/api/api-reference.md)
 - **OpenAPI file:** [`docs/api/openapi.json`](docs/api/openapi.json)
+- **Requirements checklist (brief → code → proof):** [`docs/requirements-checklist.md`](docs/requirements-checklist.md)
 - **Postman collection:** [`docs/api/PaySplit.postman_collection.json`](docs/api/PaySplit.postman_collection.json), with a guide in [`docs/api/postman-testing.md`](docs/api/postman-testing.md)
 - **Why each tool was chosen:** [`docs/tool-choice.md`](docs/tool-choice.md)
 - **How it works inside:** [`docs/architecture/system-design.md`](docs/architecture/system-design.md)

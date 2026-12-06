@@ -18,6 +18,7 @@ public final class ProfileDtos {
             @Positive @Max(100_000_000_000L) Long expectedSalaryAmount,
             @Size(max = 50) String timezone) {
 
+        @com.fasterxml.jackson.annotation.JsonIgnore // validation helper, not a JSON field
         @AssertTrue(message = "Nigerian numbers look like 08012345678 or +2348012345678")
         public boolean isPhoneValidForCountry() {
             if (phone == null || !"NG".equals(country)) return true;

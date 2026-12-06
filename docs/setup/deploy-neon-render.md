@@ -42,7 +42,7 @@ No openssl? Run `[Convert]::ToBase64String((1..32|%{Get-Random -Max 256}))` in P
 | `PAYSTACK_SECRET_KEY` | your **new** `sk_test_...` key (roll the old one first) |
 | `KYC_PROVIDER` | `dojah` (or `sandbox`) |
 | `DOJAH_APP_ID`, `DOJAH_SECRET_KEY` | from the Dojah dashboard (sandbox keys) |
-| `EMAIL_PROVIDER` | `log`, or `resend` plus `RESEND_API_KEY` |
+| `EMAIL_PROVIDER` | `resend` plus `RESEND_API_KEY` (free at resend.com; recommended so emails are really sent). Without your own domain, Resend only delivers to the email you signed up with, so register in the demo with that email. `log` prints emails to Render's Logs instead |
 | `PUBLIC_BASE_URL` | `https://<your-service>.onrender.com` |
 
 4. Deploy. The first build takes about 5 minutes. Then open `https://<your-service>.onrender.com/swagger-ui.html`.
